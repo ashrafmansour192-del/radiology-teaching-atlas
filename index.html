@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MRI Shoulder — Specialist Teaching Atlas (v2)</title>
+  <title>Radiology Teaching Atlas — Multi-System Specialist Hub</title>
+  <meta name="description" content="Interactive specialist-level multi-system radiology teaching atlas covering MRI Shoulder and Wrist, Hand &amp; Fingers Ultrasound with scrollable stacks, multimodal pathology, and peer-reviewed open-access imaging." />
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     :root {
@@ -43,2118 +44,281 @@
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       font-size: 14px;
       margin: 0;
-      padding: 0;
     }
-    .pacs-frame {
+    .module-card {
+      transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+    .module-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--primary);
+      box-shadow: 0 12px 28px -12px rgba(2, 132, 199, 0.28);
+    }
+    .thumb-wrap {
       position: relative;
-      background-color: #060a10;
-      border-radius: 0.625rem;
+      background: #060a10;
       overflow: hidden;
-      border: 1px solid rgba(148, 163, 184, 0.28);
-      user-select: none;
+      border-bottom: 1px solid var(--border);
     }
-    .pacs-frame img {
+    .thumb-wrap img {
       display: block;
       width: 100%;
-      height: auto;
-      transition: filter 0.1s linear;
+      height: 196px;
+      object-fit: cover;
+      opacity: 0.92;
+      transition: transform 0.28s ease, opacity 0.2s ease;
     }
-    .pacs-hud-top {
-      position: absolute;
-      top: 0; left: 0; right: 0;
-      display: flex; justify-content: space-between; align-items: flex-start;
-      padding: 8px 10px;
-      background: linear-gradient(180deg, rgba(6,10,16,0.82) 0%, rgba(6,10,16,0) 100%);
-      pointer-events: none;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 12px;
-      color: #e2e8f0;
-      text-shadow: 0 1px 3px rgba(0,0,0,0.95);
-      z-index: 5;
+    .module-card:hover .thumb-wrap img {
+      transform: scale(1.03);
+      opacity: 1;
     }
-    .pacs-hud-bottom {
-      position: absolute;
-      bottom: 0; left: 0; right: 0;
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 8px 10px;
-      background: linear-gradient(0deg, rgba(6,10,16,0.82) 0%, rgba(6,10,16,0) 100%);
-      pointer-events: none;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 12px;
-      color: #94a3b8;
-      z-index: 5;
-    }
-    .pin-layer {
+    .thumb-scrim {
       position: absolute;
       inset: 0;
-      width: 100%;
-      height: 100%;
+      background: linear-gradient(180deg, rgba(6,10,16,0.58) 0%, rgba(6,10,16,0.08) 45%, rgba(6,10,16,0.82) 100%);
       pointer-events: none;
-      z-index: 6;
-    }
-    .pin-btn {
-      position: absolute;
-      transform: translate(-50%, -50%);
-      width: 24px; height: 24px;
-      border-radius: 9999px;
-      display: flex; align-items: center; justify-content: center;
-      font-size: 12px; font-weight: 700;
-      cursor: pointer; pointer-events: auto;
-      background: rgba(56, 189, 248, 0.94);
-      color: #04121f;
-      border: 2px solid #f8fafc;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.7);
-      transition: transform 0.14s ease, background-color 0.14s ease, box-shadow 0.14s ease;
-    }
-    .pin-btn:hover, .pin-btn.active {
-      transform: translate(-50%, -50%) scale(1.24);
-      background: #f59e0b;
-      color: #111827;
-      box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.42), 0 4px 12px rgba(0,0,0,0.8);
-      z-index: 12;
-    }
-    .pin-btn.path-pin {
-      background: rgba(244, 63, 94, 0.94);
-      color: #ffffff;
-    }
-    .pin-btn.path-pin:hover, .pin-btn.path-pin.active {
-      background: #f59e0b;
-      color: #111827;
-    }
-    .zoom-badge {
-      position: absolute;
-      right: 8px; bottom: 8px;
-      z-index: 8;
-      background: rgba(15, 23, 42, 0.85);
-      color: #f8fafc;
-      border: 1px solid rgba(148, 163, 184, 0.45);
-      border-radius: 6px;
-      padding: 3px 8px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .zoom-badge:hover { background: #0284c7; border-color: #38bdf8; }
-    .tab-btn {
-      border-bottom: 2px solid transparent;
-      transition: color 0.15s ease, border-color 0.15s ease;
-    }
-    .tab-btn.active {
-      border-bottom-color: var(--primary);
-      color: var(--primary);
-      font-weight: 600;
-    }
-    .clock-sector { cursor: pointer; transition: filter 0.15s ease; }
-    .clock-sector:hover { filter: brightness(1.16); }
-    .clock-sector.active { filter: brightness(1.26); }
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-    .dicom-viewport:focus {
-      outline: 2px solid var(--primary);
-      outline-offset: 2px;
-    }
-    details.diagram-drawer > summary { list-style: none; }
-    details.diagram-drawer > summary::-webkit-details-marker { display: none; }
-    #lightbox {
-      display: none;
-      position: fixed;
-      inset: 0;
-      z-index: 100;
-      background: rgba(3, 6, 12, 0.94);
-      backdrop-filter: blur(4px);
-    }
-    #lightbox.open { display: flex; flex-direction: column; }
-    #lightboxImgWrap {
-      overflow: auto;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex: 1;
-      padding: 12px;
-    }
-    #lightboxStage {
-      position: relative;
-      display: inline-block;
-      transition: width 0.15s ease;
-      background: #060a10;
     }
   </style>
 </head>
-<body class="bg-[var(--background)] text-[var(--foreground)] antialiased">
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased min-h-screen flex flex-col">
 
-  <!-- Sticky Header -->
-  <header class="sticky top-0 z-30 bg-[var(--card)] border-b border-[var(--border)]">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 pt-3 sm:pt-4">
-      <div class="flex flex-wrap items-start justify-between gap-2 pb-3">
-        <div class="min-w-0">
-          <div class="flex flex-wrap items-center gap-2">
-            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)]">
-              Series 01 · v2.0
-            </span>
-            <span class="text-xs text-[var(--muted-foreground)]">Specialist · Fellow · Resident Multimodal Atlas</span>
-          </div>
-          <h1 class="text-lg sm:text-xl font-bold tracking-tight mt-1">MRI Shoulder — Interactive Teaching Atlas</h1>
+  <!-- Top Navigation -->
+  <header class="sticky top-0 z-30 bg-[var(--background)]/95 backdrop-blur border-b border-[var(--border)]">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-lg bg-[var(--primary)]/15 border border-[var(--primary)]/35 flex items-center justify-center shrink-0" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" class="text-[var(--primary)]">
+            <rect x="3" y="3" width="18" height="18" rx="3"></rect>
+            <path d="M7 12h10"></path>
+            <path d="M12 7v10"></path>
+            <circle cx="12" cy="12" r="3"></circle>
+          </svg>
         </div>
-        <div class="flex items-center gap-2 shrink-0">
-          <button id="themeBtn" onclick="toggleTheme()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)] bg-[var(--secondary)] text-[var(--foreground)] hover:opacity-90 cursor-pointer" title="Toggle PACS Dark / Light theme">
-            <span id="themeIcon">☀️</span>
-            <span id="themeText">Light</span>
-          </button>
-          <button id="globalLabelsBtn" onclick="toggleGlobalLabels()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)] bg-[var(--secondary)] text-[var(--foreground)] hover:opacity-90 cursor-pointer">
-            <span id="globalLabelsDot" class="w-2 h-2 rounded-full bg-[var(--success)]"></span>
-            <span id="globalLabelsText">Labels: ON</span>
-          </button>
+        <div class="min-w-0">
+          <div class="font-bold text-sm sm:text-base tracking-tight truncate">Radiology Teaching Atlas</div>
+          <div class="text-xs text-[var(--muted-foreground)] truncate">Multi-System Specialist &amp; Fellow Hub</div>
         </div>
       </div>
 
-      <!-- 5-Tab Bar -->
-      <nav class="flex gap-1 overflow-x-auto no-scrollbar whitespace-nowrap -mb-px text-xs sm:text-sm" role="tablist">
-        <button class="tab-btn active px-3 py-2.5 shrink-0 text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer" data-tab="anatomy" onclick="switchTab('anatomy')">
-          1. Normal Anatomy &amp; Variants
+      <div class="flex items-center gap-2 shrink-0">
+        <a href="shoulder/" class="hidden sm:inline-flex px-2.5 py-1.5 rounded-md border border-[var(--border)] bg-[var(--card)] text-xs text-[var(--secondary-foreground)] hover:border-[var(--primary)] hover:text-[var(--primary)]">01 · Shoulder</a>
+        <a href="wrist-hand-us/" class="hidden sm:inline-flex px-2.5 py-1.5 rounded-md border border-[var(--border)] bg-[var(--card)] text-xs text-[var(--secondary-foreground)] hover:border-[var(--primary)] hover:text-[var(--primary)]">02 · Wrist &amp; Hand US</a>
+        <button id="themeToggle" type="button" class="px-3 py-1.5 rounded-md border border-[var(--border)] bg-[var(--card)] text-xs font-medium text-[var(--foreground)] hover:border-[var(--primary)]" aria-label="Toggle color theme">
+          Light Mode
         </button>
-        <button class="tab-btn px-3 py-2.5 shrink-0 text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer" data-tab="search" onclick="switchTab('search')">
-          2. Search Pattern
-        </button>
-        <button class="tab-btn px-3 py-2.5 shrink-0 text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer" data-tab="pathology" onclick="switchTab('pathology')">
-          3. Pathology (Multimodal)
-        </button>
-        <button class="tab-btn px-3 py-2.5 shrink-0 text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer" data-tab="cases" onclick="switchTab('cases')">
-          4. Case Challenges <span id="caseBadge" class="ml-1 px-1.5 py-0.5 rounded text-xs bg-[var(--secondary)] text-[var(--foreground)]">0/6</span>
-        </button>
-        <button class="tab-btn px-3 py-2.5 shrink-0 text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer" data-tab="resources" onclick="switchTab('resources')">
-          5. Resource Library
-        </button>
-      </nav>
+      </div>
     </div>
   </header>
 
-  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-5 sm:py-6 space-y-6">
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-10">
 
-    <!-- ==================== TAB 1: NORMAL ANATOMY & VARIANTS ==================== -->
-    <section id="tab-anatomy" class="tab-panel space-y-6">
+    <!-- Hero -->
+    <section class="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-6 sm:p-8 relative overflow-hidden">
+      <div class="max-w-3xl space-y-4">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[var(--primary)]/12 border border-[var(--primary)]/30 text-xs font-semibold text-[var(--primary)]">
+          <span>Open-Access Peer-Reviewed Imaging</span>
+          <span>·</span>
+          <span>Zero AI-Generated Fake Scans</span>
+        </div>
+        <h1 class="text-2xl sm:text-4xl font-bold tracking-tight leading-tight">
+          Interactive Radiology Teaching Atlas
+        </h1>
+        <p class="text-sm sm:text-base text-[var(--muted-foreground)] leading-relaxed">
+          A growing, single-hub learning suite built primarily for <strong class="text-[var(--foreground)]">radiology specialists</strong>—and structured to accelerate <strong class="text-[var(--foreground)]">MSK fellows and residents</strong>. Every module pairs scrollable DICOM-like/cine normal anatomy viewers with toggleable anatomical pins, high-resolution PACS lightbox controls, multimodal pathology correlations, and unlabelled diagnostic challenges.
+        </p>
 
-      <!-- Protocol Reference -->
-      <details class="bg-[var(--card)] border border-[var(--border)] rounded-xl overflow-hidden">
-        <summary class="px-4 py-3 cursor-pointer flex flex-wrap items-center justify-between gap-2 hover:bg-[var(--secondary)]/40 text-sm font-semibold">
-          <span>Standard MRI vs. Direct MR Arthrography (ESSR Protocol &amp; Magic Angle Pearl)</span>
-          <span class="text-xs font-normal text-[var(--muted-foreground)]">Click to expand</span>
-        </summary>
-        <div class="p-4 pt-2 border-t border-[var(--border)] space-y-3">
-          <div class="overflow-x-auto">
-            <table class="w-full text-xs text-left border-collapse min-w-[560px]">
-              <thead>
-                <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]">
-                  <th class="py-2 pr-3 font-semibold">Plane / Sequence</th>
-                  <th class="py-2 px-3 font-semibold">Standard MRI</th>
-                  <th class="py-2 px-3 font-semibold">Direct MRA</th>
-                  <th class="py-2 pl-3 font-semibold">Primary Diagnostic Role</th>
-                </tr>
-              </thead>
-              <tbody class="divide-y divide-[var(--border)]/60">
-                <tr>
-                  <td class="py-2 pr-3 font-medium">Axial PD FS (or T2 FS)</td>
-                  <td class="py-2 px-3">16 cm FOV, ≤3 mm</td>
-                  <td class="py-2 px-3">T1 FS + PD FS</td>
-                  <td class="py-2 pl-3">Anterior/posterior labrum, SSC tendon, LHBT groove &amp; pulley, Hill-Sachs level check</td>
-                </tr>
-                <tr>
-                  <td class="py-2 pr-3 font-medium">Oblique Coronal PD FS / T2</td>
-                  <td class="py-2 px-3">Parallel to SS tendon</td>
-                  <td class="py-2 px-3">T1 FS + PD FS</td>
-                  <td class="py-2 pl-3">Supraspinatus/infraspinatus footprint, SASD bursa, SLAP vs. recess, IGHL/HAGL, AC joint</td>
-                </tr>
-                <tr>
-                  <td class="py-2 pr-3 font-medium">Oblique Sagittal T1</td>
-                  <td class="py-2 px-3">Perpendicular to SS (Y-view)</td>
-                  <td class="py-2 px-3">Included (no FS)</td>
-                  <td class="py-2 pl-3">Goutallier fatty infiltration, Tangent sign, Bigliani acromion morphology</td>
-                </tr>
-                <tr>
-                  <td class="py-2 pr-3 font-medium">Oblique Sagittal PD FS</td>
-                  <td class="py-2 px-3">≤3 mm</td>
-                  <td class="py-2 px-3">T1 FS / PD FS</td>
-                  <td class="py-2 pl-3">Rotator interval (CHL/SGHL), AP tear width, MGHL/IGHL, spinoglenoid &amp; quadrilateral spaces</td>
-                </tr>
-                <tr>
-                  <td class="py-2 pr-3 font-medium">ABER T1 FS (optional)</td>
-                  <td class="py-2 px-3">—</td>
-                  <td class="py-2 px-3">Abducted &amp; Ext. Rot.</td>
-                  <td class="py-2 pl-3">Tensions anterior band IGHL for Perthes lesions &amp; undersurface cuff (PASTA) delamination</td>
-                </tr>
-              </tbody>
-            </table>
+        <!-- Stats Strip -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
+          <div class="rounded-lg border border-[var(--border)] bg-[var(--secondary)]/60 px-3.5 py-2.5">
+            <div class="text-lg font-bold text-[var(--primary)]">2 Live</div>
+            <div class="text-xs text-[var(--muted-foreground)]">Series 01 &amp; 02 Active</div>
           </div>
-          <div class="p-3 rounded-lg bg-[var(--secondary)] border border-[var(--border)] text-xs leading-relaxed">
-            <strong class="text-[var(--warning)]">Magic Angle Pitfall:</strong> Collagen fibers oriented ~<strong>55° to B₀</strong> (most commonly the supraspinatus critical zone ~1 cm medial to its footprint) exhibit spurious hyperintensity on short-TE sequences (T1, PD, GRE). Always verify on a <strong>long-TE T2-weighted sequence (TE ≥ 60–80 ms)</strong>: magic angle fades, whereas true tendinosis or tear remains bright.
+          <div class="rounded-lg border border-[var(--border)] bg-[var(--secondary)]/60 px-3.5 py-2.5">
+            <div class="text-lg font-bold text-[var(--success)]">86 Scans</div>
+            <div class="text-xs text-[var(--muted-foreground)]">High-Res Clinical Assets</div>
+          </div>
+          <div class="rounded-lg border border-[var(--border)] bg-[var(--secondary)]/60 px-3.5 py-2.5">
+            <div class="text-lg font-bold text-[var(--foreground)]">19 PMC</div>
+            <div class="text-xs text-[var(--muted-foreground)]">Peer-Reviewed Sources</div>
+          </div>
+          <div class="rounded-lg border border-[var(--border)] bg-[var(--secondary)]/60 px-3.5 py-2.5">
+            <div class="text-lg font-bold text-[var(--warning)]">12 Cases</div>
+            <div class="text-xs text-[var(--muted-foreground)]">Unlabelled Challenges</div>
           </div>
         </div>
-      </details>
+      </div>
+    </section>
 
-      <!-- Scrollable DICOM-Like Normal Anatomy Viewer -->
-      <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h2 class="text-base font-bold">Scrollable DICOM-Like Normal MRI Stack Viewer</h2>
-            <p class="text-xs text-[var(--muted-foreground)] mt-0.5">Scroll with your <strong>mouse wheel</strong> over the image, drag the slider, or use <strong>← / → arrow keys</strong> to step through sequential anatomical levels.</p>
-          </div>
-          <div class="flex flex-wrap items-center gap-1.5">
-            <button class="stack-btn px-3 py-1.5 rounded-lg text-xs font-semibold border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer" data-stack="axial" onclick="selectStack('axial')">Axial (5 slices · Sup→Inf)</button>
-            <button class="stack-btn px-3 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)] bg-[var(--secondary)] text-[var(--foreground)] cursor-pointer" data-stack="coronal" onclick="selectStack('coronal')">Obl. Coronal (5 · Ant→Post)</button>
-            <button class="stack-btn px-3 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)] bg-[var(--secondary)] text-[var(--foreground)] cursor-pointer" data-stack="sagittal" onclick="selectStack('sagittal')">Obl. Sagittal (4 · Med→Lat)</button>
-          </div>
+    <!-- Live Modules -->
+    <section class="space-y-4">
+      <div class="flex flex-wrap items-end justify-between gap-2">
+        <div>
+          <h2 class="text-lg sm:text-xl font-bold tracking-tight">Live Teaching Series</h2>
+          <p class="text-xs sm:text-sm text-[var(--muted-foreground)]">Select a system to launch its full interactive atlas. Switch seamlessly between modules from the top navigation strip.</p>
         </div>
+        <span class="text-xs font-mono text-[var(--success)]">● Online · Free Access Anywhere</span>
+      </div>
 
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-          <!-- Left: DICOM Viewport + Controls -->
-          <div class="lg:col-span-7 space-y-3">
-            <div id="dicomViewport" tabindex="0" class="pacs-frame dicom-viewport max-w-[600px] w-full mx-auto cursor-ns-resize" aria-label="Scrollable MRI stack viewport">
-              <div class="pacs-hud-top">
-                <div id="hudTopLeft">AXIAL · NORMAL</div>
-                <div id="hudTopRight" class="text-right font-bold text-[#38bdf8]">SLICE 1 / 5</div>
-              </div>
-              <img id="dicomImg" src="" alt="Normal shoulder MRI slice" />
-              <div id="dicomPinLayer" class="pin-layer"></div>
-              <div class="pacs-hud-bottom">
-                <span id="hudLevel">Superior Level</span>
-                <span class="hidden sm:inline">Wheel / ↑↓ to scroll</span>
-              </div>
-              <button type="button" onclick="openDicomLightbox()" class="zoom-badge" title="Open full-screen PACS lightbox">🔍 Zoom</button>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- Series 01 -->
+        <article class="module-card rounded-2xl border border-[var(--border)] bg-[var(--card)] overflow-hidden flex flex-col">
+          <a href="shoulder/" class="thumb-wrap block">
+            <img src="shoulder/assets/images/stacks/axial_01.jpg" alt="Normal axial MRI of the shoulder" loading="eager" />
+            <div class="thumb-scrim"></div>
+            <div class="absolute top-3 left-3 flex items-center gap-2">
+              <span class="px-2.5 py-1 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-bold">SERIES 01</span>
+              <span class="px-2.5 py-1 rounded-md bg-[#060a10]/85 border border-emerald-400/50 text-emerald-300 text-xs font-semibold">LIVE · v2.0</span>
             </div>
-
-            <!-- Slice Scrubber Bar -->
-            <div class="bg-[var(--secondary)]/60 border border-[var(--border)] rounded-xl p-3 space-y-2.5">
-              <div class="flex items-center gap-2">
-                <button onclick="stepSlice(-1)" class="px-2.5 py-1 rounded-md text-xs font-semibold border border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)] cursor-pointer" aria-label="Previous slice">◀ Prev</button>
-                <input id="sliceSlider" type="range" min="0" max="4" value="0" oninput="goSlice(Number(this.value))" class="flex-1 accent-[var(--primary)] cursor-pointer" aria-label="Slice index scrubber" />
-                <button onclick="stepSlice(1)" class="px-2.5 py-1 rounded-md text-xs font-semibold border border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)] cursor-pointer" aria-label="Next slice">Next ▶</button>
-              </div>
-              <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
-                <div class="flex flex-wrap items-center gap-3">
-                  <label class="flex items-center gap-1.5 text-[var(--muted-foreground)]">
-                    B
-                    <input id="dicomBright" type="range" min="60" max="170" value="100" oninput="applyDicomWL()" class="w-16 sm:w-20 accent-[var(--primary)]" />
-                  </label>
-                  <label class="flex items-center gap-1.5 text-[var(--muted-foreground)]">
-                    C
-                    <input id="dicomContrast" type="range" min="70" max="200" value="100" oninput="applyDicomWL()" class="w-16 sm:w-20 accent-[var(--primary)]" />
-                  </label>
-                  <button onclick="resetDicomWL()" class="px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] cursor-pointer">Reset W/L</button>
-                </div>
-                <button id="stackLabelToggle" onclick="toggleStackLabels()" class="px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] font-semibold cursor-pointer">Hide Labels</button>
-              </div>
+            <div class="absolute bottom-3 left-3 right-3 flex items-end justify-between gap-2">
+              <h3 class="text-lg sm:text-xl font-bold text-white drop-shadow">MRI Shoulder</h3>
+              <span class="text-xs font-mono text-slate-200 bg-[#060a10]/75 px-2 py-0.5 rounded">41 Images · 3 Planes</span>
             </div>
-            <div id="dicomAttr" class="text-xs text-[var(--muted-foreground)]"></div>
-          </div>
-
-          <!-- Right: Dynamic Per-Slice Landmarks -->
-          <div class="lg:col-span-5 space-y-2.5">
-            <div class="flex items-center justify-between gap-2">
-              <span id="sliceBadge" class="inline-flex px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[var(--primary)]/15 text-[var(--primary)] border border-[var(--primary)]/30"></span>
-              <span id="sliceSeq" class="text-xs font-mono text-[var(--muted-foreground)]"></span>
-            </div>
-            <h3 id="sliceTitle" class="text-sm sm:text-base font-bold"></h3>
-            <p id="sliceDesc" class="text-xs text-[var(--muted-foreground)] leading-relaxed"></p>
-            <ul id="sliceLandmarks" class="space-y-1.5 pt-1"></ul>
-            <p class="text-xs text-[var(--muted-foreground)] pt-2 border-t border-[var(--border)]/60">
-              <em>Note:</em> Representative sequential slices compiled across peer-reviewed CC-BY atlases to maximize image resolution and demonstrate every key anatomical level cleanly.
+          </a>
+          <div class="p-5 flex-1 flex flex-col gap-4">
+            <p class="text-sm text-[var(--muted-foreground)] leading-relaxed">
+              Specialist MSK shoulder MRI curriculum covering 3-plane scrollable stacks (Axial, Oblique Coronal, Oblique Sagittal), labral variants &amp; pitfalls, systematic reporting checklist, and multimodal instability/rotator cuff pathology.
             </p>
+            <div class="flex flex-wrap gap-1.5 text-xs">
+              <span class="px-2 py-1 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)]">Scrollable DICOM Stacks</span>
+              <span class="px-2 py-1 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)]">Bankart &amp; Hill-Sachs</span>
+              <span class="px-2 py-1 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)]">X-ray · CT · MRI · US</span>
+              <span class="px-2 py-1 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)]">Goutallier 0–4</span>
+              <span class="px-2 py-1 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)]">SVG Diagrams</span>
+            </div>
+            <div class="mt-auto pt-2 flex items-center justify-between gap-3 border-t border-[var(--border)]">
+              <span class="text-xs text-[var(--muted-foreground)]">11 PMC Open-Access Sources · 6 Cases</span>
+              <a href="shoulder/" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-bold hover:opacity-90">
+                Open Module →
+              </a>
+            </div>
           </div>
-        </div>
-      </section>
+        </article>
 
-      <!-- Interactive Glenoid Clock-Face -->
-      <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-4">
-        <div>
-          <h2 class="text-base font-bold">Interactive Glenoid Clock-Face (Right Shoulder, Lateral En-Face View)</h2>
-          <p class="text-xs text-[var(--muted-foreground)] mt-0.5">Click any clock zone to review normal stabilizers, developmental variants, and classic pathology mapping.</p>
-        </div>
-        <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-center">
-          <div class="md:col-span-5 flex justify-center">
-            <svg viewBox="0 0 300 300" class="w-full max-w-[270px] h-auto" aria-label="Interactive glenoid clock face">
-              <text x="150" y="20" text-anchor="middle" fill="var(--muted-foreground)" font-size="12" font-weight="600">SUPERIOR (12)</text>
-              <text x="150" y="290" text-anchor="middle" fill="var(--muted-foreground)" font-size="12" font-weight="600">INFERIOR (6)</text>
-              <text x="276" y="154" text-anchor="middle" fill="var(--muted-foreground)" font-size="12" font-weight="600">ANT</text>
-              <text x="24" y="154" text-anchor="middle" fill="var(--muted-foreground)" font-size="12" font-weight="600">POST</text>
-              <g id="clockSectors"></g>
-              <ellipse cx="150" cy="154" rx="54" ry="68" fill="var(--card)" stroke="var(--border)" stroke-width="2" />
-              <text x="150" y="148" text-anchor="middle" fill="var(--foreground)" font-size="12" font-weight="700">GLENOID</text>
-              <text x="150" y="165" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">R. Shoulder</text>
-              <rect x="142" y="42" width="16" height="28" rx="4" fill="var(--foreground)" opacity="0.85" />
-              <text x="150" y="38" text-anchor="middle" fill="var(--foreground)" font-size="12" font-weight="700">LHBT</text>
-            </svg>
+        <!-- Series 02 -->
+        <article class="module-card rounded-2xl border border-[var(--border)] bg-[var(--card)] overflow-hidden flex flex-col">
+          <a href="wrist-hand-us/" class="thumb-wrap block">
+            <img src="wrist-hand-us/assets/images/stacks/volar_01.jpg" alt="Normal volar wrist and Guyon's canal ultrasound" loading="eager" />
+            <div class="thumb-scrim"></div>
+            <div class="absolute top-3 left-3 flex items-center gap-2">
+              <span class="px-2.5 py-1 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-bold">SERIES 02</span>
+              <span class="px-2.5 py-1 rounded-md bg-[#060a10]/85 border border-emerald-400/50 text-emerald-300 text-xs font-semibold">LIVE · NEW</span>
+            </div>
+            <div class="absolute bottom-3 left-3 right-3 flex items-end justify-between gap-2">
+              <h3 class="text-lg sm:text-xl font-bold text-white drop-shadow">Wrist, Hand &amp; Fingers US</h3>
+              <span class="text-xs font-mono text-slate-200 bg-[#060a10]/75 px-2 py-0.5 rounded">45 Images · 3 Zones</span>
+            </div>
+          </a>
+          <div class="p-5 flex-1 flex flex-col gap-4">
+            <p class="text-sm text-[var(--muted-foreground)] leading-relaxed">
+              High-resolution ESSR-aligned ultrasound atlas featuring Volar, Dorsal &amp; Digit cine sweep viewers, interactive 6-compartment &amp; A1–A5 pulley maps, dynamic maneuvers, CSA/WFR calculator, and multimodal inflammatory/crystal/nerve pathology.
+            </p>
+            <div class="flex flex-wrap gap-1.5 text-xs">
+              <span class="px-2 py-1 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)]">ESSR 8-Zone Protocol</span>
+              <span class="px-2 py-1 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)]">CTS CSA / WFR Calc</span>
+              <span class="px-2 py-1 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)]">Stener &amp; ECU Dynamic</span>
+              <span class="px-2 py-1 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)]">RA · Gout · DECT</span>
+              <span class="px-2 py-1 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)]">Guyon’s Canal</span>
+            </div>
+            <div class="mt-auto pt-2 flex items-center justify-between gap-3 border-t border-[var(--border)]">
+              <span class="text-xs text-[var(--muted-foreground)]">8 PMC Open-Access Sources · 6 Cases</span>
+              <a href="wrist-hand-us/" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-bold hover:opacity-90">
+                Open Module →
+              </a>
+            </div>
           </div>
-          <div class="md:col-span-7">
-            <div id="clockDetail" class="p-4 rounded-xl bg-[var(--secondary)]/60 border border-[var(--border)] space-y-2.5 text-xs leading-relaxed"></div>
-          </div>
-        </div>
-      </section>
-
-      <!-- High-Res Normal Variants & Pitfalls -->
-      <section class="space-y-3">
-        <div>
-          <h2 class="text-base font-bold">High-Yield Normal Variants &amp; Pitfalls (Click Any Image to Zoom)</h2>
-          <p class="text-xs text-[var(--muted-foreground)]">Common normal structures frequently mistaken for labral tears, cartilage ulcers, or Hill-Sachs fractures.</p>
-        </div>
-        <div id="variantsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
-      </section>
-    </section>
-
-    <!-- ==================== TAB 2: SEARCH PATTERN ==================== -->
-    <section id="tab-search" class="tab-panel hidden space-y-6">
-      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h2 class="text-base font-bold">Specialist 8-Compartment Search Pattern</h2>
-            <p class="text-xs text-[var(--muted-foreground)] mt-0.5">Repeatable workstation checklist ensuring zero missed surgical drivers or variant pitfalls.</p>
-          </div>
-          <div class="flex items-center gap-3">
-            <span id="checklistProgressText" class="text-xs font-mono font-semibold tabular-nums">0 / 8 reviewed</span>
-            <button onclick="resetChecklist()" class="px-2.5 py-1 rounded-lg text-xs border border-[var(--border)] bg-[var(--secondary)] text-[var(--foreground)] cursor-pointer">Reset</button>
-          </div>
-        </div>
-        <div class="w-full h-2 rounded-full bg-[var(--secondary)] overflow-hidden">
-          <div id="checklistBar" class="h-full bg-[var(--success)] transition-all duration-300" style="width:0%"></div>
-        </div>
-        <div id="checklistItems" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
-      </div>
-
-      <!-- Bigliani SVG -->
-      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3">
-        <div>
-          <h2 class="text-base font-bold">Acromion Morphology (Bigliani Classification — Oblique Sagittal)</h2>
-          <p class="text-xs text-[var(--muted-foreground)]">Evaluate on the most lateral sagittal oblique slice just lateral to the AC joint. Also inspect for <strong>os acromiale</strong> (axial) and <strong>lateral downsloping</strong> (coronal).</p>
-        </div>
-        <div class="overflow-x-auto">
-          <svg viewBox="0 0 660 155" class="w-full min-w-[520px] h-auto" aria-label="Bigliani acromion classification">
-            <g transform="translate(10,10)">
-              <rect x="0" y="0" width="200" height="135" rx="10" fill="var(--secondary)" stroke="var(--border)" />
-              <path d="M28 50 L165 50 L165 72 L28 72 Z" fill="var(--muted-foreground)" opacity="0.3" stroke="var(--foreground)" stroke-width="2" />
-              <path d="M35 92 Q98 78 162 92" fill="none" stroke="var(--primary)" stroke-width="3" stroke-dasharray="5 3" />
-              <text x="100" y="28" text-anchor="middle" fill="var(--foreground)" font-size="13" font-weight="700">Type I — Flat</text>
-              <text x="100" y="114" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">Wide subacromial space</text>
-              <text x="100" y="129" text-anchor="middle" fill="var(--success)" font-size="12" font-weight="600">Low impingement risk</text>
-            </g>
-            <g transform="translate(230,10)">
-              <rect x="0" y="0" width="200" height="135" rx="10" fill="var(--secondary)" stroke="var(--border)" />
-              <path d="M28 46 Q98 34 165 62 L156 80 Q96 56 28 66 Z" fill="var(--muted-foreground)" opacity="0.3" stroke="var(--foreground)" stroke-width="2" />
-              <path d="M35 92 Q98 76 162 92" fill="none" stroke="var(--primary)" stroke-width="3" stroke-dasharray="5 3" />
-              <text x="100" y="28" text-anchor="middle" fill="var(--foreground)" font-size="13" font-weight="700">Type II — Curved</text>
-              <text x="100" y="114" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">Parallel to humeral head</text>
-              <text x="100" y="129" text-anchor="middle" fill="var(--warning)" font-size="12" font-weight="600">Most common / intermediate</text>
-            </g>
-            <g transform="translate(450,10)">
-              <rect x="0" y="0" width="200" height="135" rx="10" fill="var(--secondary)" stroke="var(--border)" />
-              <path d="M28 44 L125 46 Q160 48 168 82 L150 86 Q142 64 118 64 L28 64 Z" fill="var(--muted-foreground)" opacity="0.3" stroke="var(--foreground)" stroke-width="2" />
-              <path d="M35 94 Q100 80 156 96" fill="none" stroke="var(--error)" stroke-width="3" stroke-dasharray="5 3" />
-              <text x="100" y="28" text-anchor="middle" fill="var(--foreground)" font-size="13" font-weight="700">Type III — Hooked</text>
-              <text x="100" y="114" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">Anterior downward hook</text>
-              <text x="100" y="129" text-anchor="middle" fill="var(--error)" font-size="12" font-weight="600">Highest tear risk</text>
-            </g>
-          </svg>
-        </div>
-      </div>
-
-      <!-- Report Template -->
-      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h2 class="text-base font-bold">Specialist Structured Report Template</h2>
-            <p class="text-xs text-[var(--muted-foreground)]">Workstation-ready MRI shoulder dictation template incorporating key surgical metrics.</p>
-          </div>
-          <button id="copyReportBtn" onclick="copyReportTemplate()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 cursor-pointer">Copy Template</button>
-        </div>
-        <pre id="reportTemplate" class="p-4 rounded-xl bg-[var(--secondary)] border border-[var(--border)] text-xs leading-relaxed overflow-x-auto whitespace-pre-wrap font-mono">EXAM: MRI [Right/Left] Shoulder without [with intra-articular] contrast.
-INDICATION: [Clinical history / prior surgery / dislocation].
-TECHNIQUE: Multiplanar multisequence 1.5T/3T MRI.
-
-ROTATOR CUFF:
-- Supraspinatus: [Intact / tendinosis / partial-thickness (surface, Ellman grade 1-3, % AP width) / full-thickness tear (AP width __ mm, retraction __ mm, Patte stage I-III, delamination, tendon edge quality)].
-- Infraspinatus: [Intact / extension from supraspinatus / isolated tear].
-- Subscapularis: [Intact / partial vs. full-thickness, Lafosse type I-V, cranial vs. complete].
-- Teres minor: [Intact / denervation / atrophy].
-- Muscle bulk &amp; quality: Goutallier grade [0-4] (SS/IS/SSC/TM); Tangent sign [negative/positive].
-
-BICEPS-LABRAL ANCHOR &amp; ROTATOR INTERVAL:
-- LHBT: [Normal position in bicipital groove / medial subluxation or dislocation / tendinosis / partial split / tear].
-- Biceps pulley &amp; rotator interval: [Intact / SGHL-CHL disruption / CHL thickness __ mm / fat obliteration].
-
-LABRUM, CAPSULE &amp; LIGAMENTS:
-- Superior labrum (11-1 o'clock): [Normal / sublabral recess / SLAP type I-IV].
-- Anterosuperior (1-3 o'clock): [Normal / sublabral foramen / Buford complex / tear].
-- Anteroinferior (3-6 o'clock): [Normal / Bankart / Perthes / ALPSA / GLAD / bony Bankart].
-- Posterior (6-11 o'clock): [Normal / tear / paralabral cyst (size &amp; notch extension)].
-- IGHL / axillary pouch: [Normal thickness / thickened __ mm + edema / HAGL].
-
-OSSEOUS STRUCTURES &amp; CARTILAGE:
-- Glenoid: [No bone loss / % bone loss __% by best-fit circle; version / dysplasia].
-- Humeral head: [Normal / Hill-Sachs interval __ mm vs. glenoid track __ mm → ON-TRACK / OFF-TRACK].
-- Glenohumeral cartilage: [Intact / grade &amp; location; avoid overcalling bare area or tubercle of Assaki].
-- AC joint &amp; acromion: [Bigliani type I-III / os acromiale / osteophytes / subacromial impingement].
-
-BURSAE, NEUROVASCULAR SPACES &amp; MARROW:
-- SASD / subcoracoid bursa: [Trace fluid / bursitis].
-- Suprascapular notch, spinoglenoid notch, quadrilateral space: [Clear / mass effect / denervation edema].
-- Bone marrow: [Normal fatty epiphyseal marrow / physiologic reconversion / pathologic lesion].
-
-IMPRESSION:
-1. [Primary surgical driver with exact dimensions, retraction, Goutallier, or On/Off-track status].
-2. [Secondary actionable findings].
-3. [Relevant normal variants noted to prevent misinterpretation].</pre>
+        </article>
       </div>
     </section>
 
-    <!-- ==================== TAB 3: MULTIMODAL PATHOLOGY ==================== -->
-    <section id="tab-pathology" class="tab-panel hidden space-y-6">
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 class="text-base font-bold">Approach to Pathology — Multimodal Reference</h2>
-          <p class="text-xs text-[var(--muted-foreground)]">Every lesion includes a <strong>definition</strong>, <strong>X-ray · CT · MRI/MRA · Ultrasound</strong> appearances with linked descriptions, and a <strong>click-to-expand illustrative diagram</strong>.</p>
+    <!-- Core Platform Standards -->
+    <section class="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-5 sm:p-6 space-y-4">
+      <h2 class="text-base sm:text-lg font-bold tracking-tight">Standard Across Every Series</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
+        <div class="rounded-xl border border-[var(--border)] bg-[var(--secondary)]/45 p-4 space-y-1.5">
+          <div class="font-bold text-[var(--foreground)] text-sm">Scrollable Stacks</div>
+          <p class="text-[var(--muted-foreground)] leading-relaxed">Mouse-wheel, scrubber, and arrow-key slice navigation with W/L controls and instant Labels ON/OFF.</p>
         </div>
-        <div class="flex flex-wrap gap-1.5" id="pathFilters">
-          <button class="pf-btn px-3 py-1.5 rounded-full text-xs font-semibold border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer" data-cat="all" onclick="filterPath('all')">All (10)</button>
-          <button class="pf-btn px-3 py-1.5 rounded-full text-xs font-semibold border border-[var(--border)] bg-[var(--secondary)] text-[var(--foreground)] cursor-pointer" data-cat="cuff" onclick="filterPath('cuff')">Rotator Cuff</button>
-          <button class="pf-btn px-3 py-1.5 rounded-full text-xs font-semibold border border-[var(--border)] bg-[var(--secondary)] text-[var(--foreground)] cursor-pointer" data-cat="instability" onclick="filterPath('instability')">Instability &amp; Labrum</button>
-          <button class="pf-btn px-3 py-1.5 rounded-full text-xs font-semibold border border-[var(--border)] bg-[var(--secondary)] text-[var(--foreground)] cursor-pointer" data-cat="capsule" onclick="filterPath('capsule')">Capsule</button>
-          <button class="pf-btn px-3 py-1.5 rounded-full text-xs font-semibold border border-[var(--border)] bg-[var(--secondary)] text-[var(--foreground)] cursor-pointer" data-cat="nerve" onclick="filterPath('nerve')">Nerve &amp; Cysts</button>
+        <div class="rounded-xl border border-[var(--border)] bg-[var(--secondary)]/45 p-4 space-y-1.5">
+          <div class="font-bold text-[var(--foreground)] text-sm">PACS Lightbox</div>
+          <p class="text-[var(--muted-foreground)] leading-relaxed">Click any clinical image for full-screen review with Brightness, Contrast, Invert, and 1×/1.5×/2× zoom.</p>
         </div>
-      </div>
-
-      <!-- Interactive Glenoid Track Calculator -->
-      <div id="trackCalcCard" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h3 class="text-sm font-bold">Interactive Glenoid Track Calculator (On-Track vs. Off-Track Hill-Sachs)</h3>
-            <p class="text-xs text-[var(--muted-foreground)]">Formula: <code class="px-1 py-0.5 rounded bg-[var(--secondary)]">GT = (0.83 × D) − d</code> · Off-Track (engaging) when <code class="px-1 py-0.5 rounded bg-[var(--secondary)]">HSI &gt; GT</code></p>
-          </div>
-          <span id="trackResultBadge" class="px-3 py-1 rounded-full text-xs font-bold bg-[var(--success)]/15 text-[var(--success)] border border-[var(--success)]/40">ON-TRACK</span>
+        <div class="rounded-xl border border-[var(--border)] bg-[var(--secondary)]/45 p-4 space-y-1.5">
+          <div class="font-bold text-[var(--foreground)] text-sm">Multimodal Correlation</div>
+          <p class="text-[var(--muted-foreground)] leading-relaxed">Each pathology links a concise definition to X-ray, CT/DECT, MRI/MRA, and US findings plus expandable SVG diagrams.</p>
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
-          <label class="space-y-1.5 block">
-            <div class="flex justify-between"><span>Best-fit Glenoid Diameter <strong>D</strong></span><span id="valD" class="font-mono font-bold">26.0 mm</span></div>
-            <input id="inputD" type="range" min="18" max="34" step="0.5" value="26" oninput="updateTrackCalc()" class="w-full accent-[var(--primary)]" />
-          </label>
-          <label class="space-y-1.5 block">
-            <div class="flex justify-between"><span>Anterior Bone Loss <strong>d</strong></span><span id="vald" class="font-mono font-bold">3.0 mm</span></div>
-            <input id="inputd" type="range" min="0" max="12" step="0.5" value="3" oninput="updateTrackCalc()" class="w-full accent-[var(--primary)]" />
-          </label>
-          <label class="space-y-1.5 block">
-            <div class="flex justify-between"><span>Hill-Sachs Interval <strong>HSI</strong></span><span id="valHSI" class="font-mono font-bold">15.0 mm</span></div>
-            <input id="inputHSI" type="range" min="0" max="30" step="0.5" value="15" oninput="updateTrackCalc()" class="w-full accent-[var(--primary)]" />
-          </label>
-        </div>
-        <div id="trackSummary" class="p-3 rounded-lg bg-[var(--secondary)] border border-[var(--border)] text-xs leading-relaxed"></div>
-      </div>
-
-      <!-- Pathology Cards Container -->
-      <div id="pathologyList" class="space-y-5"></div>
-
-      <!-- Classification Quick-Reference Tables -->
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2">
-          <h3 class="text-sm font-bold">Rotator Cuff Grading (Ellman · Patte · Goutallier)</h3>
-          <div class="overflow-x-auto">
-            <table class="w-full text-xs text-left border-collapse">
-              <thead><tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]"><th class="py-1.5 pr-2">System</th><th class="py-1.5 px-2">Grade / Stage</th><th class="py-1.5 pl-2">MRI Criterion</th></tr></thead>
-              <tbody class="divide-y divide-[var(--border)]/60">
-                <tr><td class="py-1.5 pr-2 font-medium" rowspan="3">Ellman (Partial)</td><td class="py-1.5 px-2">Grade I</td><td class="py-1.5 pl-2">&lt;3 mm depth (&lt;25% thickness)</td></tr>
-                <tr><td class="py-1.5 px-2">Grade II</td><td class="py-1.5 pl-2">3–6 mm depth (25–50%)</td></tr>
-                <tr><td class="py-1.5 px-2">Grade III</td><td class="py-1.5 pl-2">&gt;6 mm (&gt;50% — high-grade, repair threshold)</td></tr>
-                <tr><td class="py-1.5 pr-2 font-medium" rowspan="3">Patte (Retraction)</td><td class="py-1.5 px-2">Stage I</td><td class="py-1.5 pl-2">Stump near greater tuberosity footprint</td></tr>
-                <tr><td class="py-1.5 px-2">Stage II</td><td class="py-1.5 pl-2">Retracted to humeral head apex</td></tr>
-                <tr><td class="py-1.5 px-2">Stage III</td><td class="py-1.5 pl-2">Retracted to or medial to glenoid</td></tr>
-                <tr><td class="py-1.5 pr-2 font-medium">Goutallier (T1)</td><td class="py-1.5 px-2">0–4</td><td class="py-1.5 pl-2">0 normal · 1 streaks · 2 &lt;50% fat · 3 =50% · 4 &gt;50%</td></tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2">
-          <h3 class="text-sm font-bold">Instability Variants &amp; Neurovascular Localization</h3>
-          <div class="overflow-x-auto">
-            <table class="w-full text-xs text-left border-collapse">
-              <thead><tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]"><th class="py-1.5 pr-2">Entity</th><th class="py-1.5 pl-2">Key MRI Differentiator</th></tr></thead>
-              <tbody class="divide-y divide-[var(--border)]/60">
-                <tr><td class="py-1.5 pr-2 font-medium">Bankart</td><td class="py-1.5 pl-2">Torn anteroinferior labrum + ruptured anterior scapular periosteum</td></tr>
-                <tr><td class="py-1.5 pr-2 font-medium">Perthes</td><td class="py-1.5 pl-2">Torn labrum, <strong>intact</strong> periosteum (best seen on ABER)</td></tr>
-                <tr><td class="py-1.5 pr-2 font-medium">ALPSA</td><td class="py-1.5 pl-2">Medially displaced, rolled-up labrum under intact periosteum</td></tr>
-                <tr><td class="py-1.5 pr-2 font-medium">GLAD</td><td class="py-1.5 pl-2">Superficial anteroinferior labral tear + adjacent glenoid cartilage defect</td></tr>
-                <tr><td class="py-1.5 pr-2 font-medium">HAGL</td><td class="py-1.5 pl-2">Humeral avulsion of IGHL → "J-shaped" pouch (not U-shaped)</td></tr>
-                <tr><td class="py-1.5 pr-2 font-medium">Suprascapular notch</td><td class="py-1.5 pl-2">Denervation of <strong>both</strong> SS + IS muscles</td></tr>
-                <tr><td class="py-1.5 pr-2 font-medium">Spinoglenoid notch</td><td class="py-1.5 pl-2">Isolated <strong>IS</strong> denervation (usually paralabral cyst)</td></tr>
-                <tr><td class="py-1.5 pr-2 font-medium">Quadrilateral space</td><td class="py-1.5 pl-2"><strong>Teres minor</strong> ± deltoid denervation (axillary nerve)</td></tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-
-      <!-- SLAP Snyder Table -->
-      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2">
-        <h3 class="text-sm font-bold">SLAP Lesions (Snyder Types I–IV) vs. Normal Sublabral Recess</h3>
-        <div class="overflow-x-auto">
-          <table class="w-full text-xs text-left border-collapse min-w-[520px]">
-            <thead><tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]"><th class="py-1.5 pr-3">Entity</th><th class="py-1.5 px-3">Morphology / Signal</th><th class="py-1.5 pl-3">Clinical / Surgical Note</th></tr></thead>
-            <tbody class="divide-y divide-[var(--border)]/60">
-              <tr><td class="py-1.5 pr-3 font-medium">Sublabral Recess (Variant)</td><td class="py-1.5 px-3">Smooth, &lt;2 mm wide, curves <strong>medially</strong> along glenoid cartilage, never posterior to biceps anchor</td><td class="py-1.5 pl-3">Do NOT repair; pinning causes stiffness</td></tr>
-              <tr><td class="py-1.5 pr-3 font-medium">SLAP Type I</td><td class="py-1.5 px-3">Fraying/degeneration of superior labrum, anchor intact</td><td class="py-1.5 pl-3">Often incidental &gt;40 yrs; debridement</td></tr>
-              <tr><td class="py-1.5 pr-3 font-medium">SLAP Type II</td><td class="py-1.5 px-3">Detachment of superior labrum &amp; biceps anchor; <strong>laterally</strong>/posteriorly oriented irregular cleft (&gt;2 mm)</td><td class="py-1.5 pl-3">Most common symptomatic SLAP; repair or biceps tenodesis</td></tr>
-              <tr><td class="py-1.5 pr-3 font-medium">SLAP Type III</td><td class="py-1.5 px-3">Bucket-handle tear of superior labrum, LHBT anchor intact</td><td class="py-1.5 pl-3">Resect unstable bucket-handle fragment</td></tr>
-              <tr><td class="py-1.5 pr-3 font-medium">SLAP Type IV</td><td class="py-1.5 px-3">Bucket-handle tear extending longitudinally into LHBT</td><td class="py-1.5 pl-3">Repair ± biceps tenotomy/tenodesis</td></tr>
-            </tbody>
-          </table>
+        <div class="rounded-xl border border-[var(--border)] bg-[var(--secondary)]/45 p-4 space-y-1.5">
+          <div class="font-bold text-[var(--foreground)] text-sm">Clinical Workstations</div>
+          <p class="text-[var(--muted-foreground)] leading-relaxed">Dark PACS default (with synced Light mode), copyable report templates, calculators, and unlabelled self-assessment cases.</p>
         </div>
       </div>
     </section>
 
-    <!-- ==================== TAB 4: CASE CHALLENGES ==================== -->
-    <section id="tab-cases" class="tab-panel hidden space-y-5">
-      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 class="text-base font-bold">Specialist Case Challenges (Self-Test Mode)</h2>
-          <p class="text-xs text-[var(--muted-foreground)]">Images start <strong>unlabelled</strong>. Select an answer or click Reveal to unlock numbered SVG pins, explanation, and dictation pearl. Click any image to zoom full-screen.</p>
-        </div>
-        <div class="flex items-center gap-3">
-          <span id="quizScoreText" class="text-xs font-mono font-bold px-3 py-1.5 rounded-lg bg-[var(--secondary)] border border-[var(--border)] tabular-nums">Score: 0 / 6</span>
-          <button onclick="resetQuiz()" class="px-2.5 py-1.5 rounded-lg text-xs border border-[var(--border)] bg-[var(--secondary)] text-[var(--foreground)] cursor-pointer">Reset Quiz</button>
-        </div>
+    <!-- Roadmap -->
+    <section class="space-y-4">
+      <div>
+        <h2 class="text-lg sm:text-xl font-bold tracking-tight">Planned Series Roadmap</h2>
+        <p class="text-xs sm:text-sm text-[var(--muted-foreground)]">All upcoming systems will publish directly into this single hub URL—no separate links required.</p>
       </div>
-      <div id="casesList" class="grid grid-cols-1 lg:grid-cols-2 gap-5"></div>
-    </section>
-
-    <!-- ==================== TAB 5: RESOURCE LIBRARY ==================== -->
-    <section id="tab-resources" class="tab-panel hidden space-y-5">
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 class="text-base font-bold">Pooled Open-Access Shoulder Imaging Resource Library</h2>
-          <p class="text-xs text-[var(--muted-foreground)]">Curated specialist references spanning X-ray, CT, Ultrasound, MRI, and MR Arthrography.</p>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="rounded-xl border border-dashed border-[var(--border)] bg-[var(--card)]/60 p-4 space-y-2">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-mono text-[var(--muted-foreground)]">SERIES 03</span>
+            <span class="px-2 py-0.5 rounded bg-[var(--secondary)] text-[var(--muted-foreground)]">Planned</span>
+          </div>
+          <h3 class="font-bold text-sm">MRI Knee</h3>
+          <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">Menisci, ACL/PCL/PLC corners, cartilage grading, and patellofemoral instability.</p>
         </div>
-        <div class="flex flex-wrap gap-1.5">
-          <button class="rf-btn px-3 py-1.5 rounded-full text-xs font-semibold border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer" data-rcat="all" onclick="filterResources('all')">All</button>
-          <button class="rf-btn px-3 py-1.5 rounded-full text-xs font-semibold border border-[var(--border)] bg-[var(--secondary)] text-[var(--foreground)] cursor-pointer" data-rcat="Radiology Assistant" onclick="filterResources('Radiology Assistant')">Radiology Assistant</button>
-          <button class="rf-btn px-3 py-1.5 rounded-full text-xs font-semibold border border-[var(--border)] bg-[var(--secondary)] text-[var(--foreground)] cursor-pointer" data-rcat="Radsource" onclick="filterResources('Radsource')">Radsource</button>
-          <button class="rf-btn px-3 py-1.5 rounded-full text-xs font-semibold border border-[var(--border)] bg-[var(--secondary)] text-[var(--foreground)] cursor-pointer" data-rcat="PMC Review" onclick="filterResources('PMC Review')">PMC Open Access</button>
+        <div class="rounded-xl border border-dashed border-[var(--border)] bg-[var(--card)]/60 p-4 space-y-2">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-mono text-[var(--muted-foreground)]">SERIES 04</span>
+            <span class="px-2 py-0.5 rounded bg-[var(--secondary)] text-[var(--muted-foreground)]">Planned</span>
+          </div>
+          <h3 class="font-bold text-sm">Spine Imaging</h3>
+          <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">Lumbar/cervical disc nomenclature, Modic changes, stenosis grading, and tumor mimics.</p>
         </div>
-      </div>
-      <div id="resourcesGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
-      <div class="p-4 rounded-xl bg-[var(--secondary)]/60 border border-[var(--border)] text-xs text-[var(--muted-foreground)] leading-relaxed">
-        <strong class="text-[var(--foreground)]">Open-Access Image Attribution:</strong> All clinical images stored in <code>assets/images/</code> are sourced from peer-reviewed, open-access PubMed Central articles under Creative Commons licenses (CC-BY / CC-BY-NC), credited individually beneath every viewport: Kadi et al. (2017, PMC6251069), Ashir et al. (2020, PMC7509696), Yubran et al. (2024, PMC10899560), Ahmad et al. (2022, PMC8767392), Jana et al. (2011, PMC3137866), Santiago et al. (2017, PMC5594016), Herring et al. (2020, PMC7415664), Ooi et al. (2021, PMC8102769), Farshad-Amacker et al. (2013, PMC3548665), Khayyat et al. (2022, PMC10247624), and Pimenta et al. (2023, PMC10201101).
+        <div class="rounded-xl border border-dashed border-[var(--border)] bg-[var(--card)]/60 p-4 space-y-2">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-mono text-[var(--muted-foreground)]">SERIES 05</span>
+            <span class="px-2 py-0.5 rounded bg-[var(--secondary)] text-[var(--muted-foreground)]">Planned</span>
+          </div>
+          <h3 class="font-bold text-sm">Neuroradiology</h3>
+          <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">Stroke territories, white-matter patterns, sellar/CPA lesions, and skull-base anatomy.</p>
+        </div>
+        <div class="rounded-xl border border-dashed border-[var(--border)] bg-[var(--card)]/60 p-4 space-y-2">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-mono text-[var(--muted-foreground)]">SERIES 06</span>
+            <span class="px-2 py-0.5 rounded bg-[var(--secondary)] text-[var(--muted-foreground)]">Planned</span>
+          </div>
+          <h3 class="font-bold text-sm">Body / Abdomen</h3>
+          <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">LI-RADS, PI-RADS, pancreatic cystic lesions, and multiphasic CT/MRI liver characterization.</p>
+        </div>
       </div>
     </section>
 
   </main>
 
-  <!-- Global Full-Screen PACS Lightbox -->
-  <div id="lightbox" onclick="if(event.target.id==='lightbox'||event.target.id==='lightboxImgWrap') closeLightbox()">
-    <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-3 bg-[#0c1320] border-b border-slate-700 text-xs text-slate-100">
-      <div class="min-w-0">
-        <div id="lbTitle" class="font-bold text-sm truncate">Image Viewer</div>
-        <div id="lbSub" class="text-slate-400 truncate"></div>
-      </div>
-      <div class="flex flex-wrap items-center gap-2 shrink-0">
-        <label class="flex items-center gap-1">B <input id="lbBright" type="range" min="50" max="190" value="100" oninput="updateLbFilter()" class="w-16 accent-sky-400" /></label>
-        <label class="flex items-center gap-1">C <input id="lbContrast" type="range" min="60" max="220" value="100" oninput="updateLbFilter()" class="w-16 accent-sky-400" /></label>
-        <button onclick="toggleLbInvert()" id="lbInvertBtn" class="px-2 py-1 rounded border border-slate-600 bg-slate-800 hover:bg-slate-700 cursor-pointer">Invert</button>
-        <button onclick="setLbZoom(1)" class="px-2 py-1 rounded border border-slate-600 bg-slate-800 hover:bg-slate-700 cursor-pointer">1×</button>
-        <button onclick="setLbZoom(1.5)" class="px-2 py-1 rounded border border-slate-600 bg-slate-800 hover:bg-slate-700 cursor-pointer">1.5×</button>
-        <button onclick="setLbZoom(2)" class="px-2 py-1 rounded border border-slate-600 bg-slate-800 hover:bg-slate-700 cursor-pointer">2×</button>
-        <button onclick="toggleLbPins()" id="lbPinsBtn" class="px-2 py-1 rounded border border-slate-600 bg-slate-800 hover:bg-slate-700 cursor-pointer">Labels</button>
-        <button onclick="resetLb()" class="px-2 py-1 rounded border border-slate-600 bg-slate-800 hover:bg-slate-700 cursor-pointer">Reset</button>
-        <button onclick="closeLightbox()" class="px-2.5 py-1 rounded bg-rose-600 text-white font-bold hover:bg-rose-500 cursor-pointer">✕ Close</button>
-      </div>
+  <footer class="border-t border-[var(--border)] bg-[var(--card)]/50 mt-6">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs text-[var(--muted-foreground)]">
+      <div>Radiology Teaching Atlas · Open-access CC-BY / CC-BY-NC PubMed Central sources credited per viewport.</div>
+      <div>Educational reference only; not intended for direct patient diagnosis.</div>
     </div>
-    <div id="lightboxImgWrap">
-      <div id="lightboxStage" style="width:min(92vw,760px);">
-        <img id="lbImg" src="" alt="Full-screen medical image" style="display:block;width:100%;height:auto;" />
-        <div id="lbPinLayer" class="pin-layer"></div>
-      </div>
-    </div>
-    <div id="lbFooter" class="px-4 py-2.5 bg-[#0c1320] border-t border-slate-700 text-xs text-slate-300 leading-relaxed max-h-[24vh] overflow-y-auto"></div>
-  </div>
+  </footer>
 
   <script>
-    // ==================== DATA: SCROLLABLE NORMAL ANATOMY STACKS ====================
-    const STACKS = {
-      axial: [
-        {
-          src: 'assets/images/stacks/axial_01.jpg',
-          seq: 'Axial PD FS', level: '1 / 5 · Superior (Supraspinatus Belly)',
-          title: 'Superior Level — Supraspinatus Anterior & Posterior Bellies',
-          desc: 'At the top of the scan range above the humeral head, identify the two distinct anatomical bellies of supraspinatus and the low-signal scapular spine dividing supraspinous from infraspinous fossae.',
-          attr: 'Yubran et al., Insights Imaging 2024 (PMC10899560, CC-BY 4.0)',
-          pins: [
-            { n: 1, x: 44, y: 21, name: 'Supraspinatus Posterior Belly', pearl: 'Shorter, flatter portion; feeds posterior aspect of footprint.' },
-            { n: 2, x: 67, y: 25, name: 'Supraspinatus Anterior Belly', pearl: 'Fusiform, carries the thick central intramuscular tendon responsible for most tensile load.' },
-            { n: 3, x: 56, y: 49, name: 'Scapular Spine', pearl: 'Low-signal cortical divider between supraspinous and infraspinous fossae.' },
-            { n: 4, x: 33, y: 28, name: 'Subacromial / Peribursal Trace Fluid', pearl: 'Minimal fluid can be physiologic; distended >2–3 mm indicates bursitis or communicating tear.' }
-          ]
-        },
-        {
-          src: 'assets/images/stacks/axial_02.jpg',
-          seq: 'Axial T1 FS MRA', level: '2 / 5 · Upper Glenoid (Biceps Pulley)',
-          title: 'Upper Glenoid — Biceps Pulley Sling & Groove Entry',
-          desc: 'Just below the humeral apex, the long head of the biceps tendon (LHBT) exits the joint into the bicipital groove, stabilized by the SGHL/CHL sling.',
-          attr: 'Kadi et al., J Belg Soc Radiol 2017 (PMC6251069, CC-BY 4.0)',
-          pins: [
-            { n: 1, x: 56, y: 30, name: 'Biceps Pulley Roof (CHL/SGHL)', pearl: 'Soft-tissue sling formed by fusion of coracohumeral, superior glenohumeral, and superior SSC fibers.' },
-            { n: 2, x: 54, y: 42, name: 'LHBT at Groove Entry', pearl: 'Medial subluxation here indicates pulley rupture ± cranial subscapularis tear.' },
-            { n: 3, x: 73, y: 45, name: 'Superior Glenohumeral Ligament (SGHL)', pearl: 'Runs almost parallel to the LHBT toward the coracoid base.' }
-          ]
-        },
-        {
-          src: 'assets/images/stacks/axial_03.jpg',
-          seq: 'Axial T2 FS', level: '3 / 5 · Mid-Upper Glenoid (MGHL / SSC)',
-          title: 'Mid-Upper Glenoid — Subscapularis, MGHL & Anterosuperior Labrum',
-          desc: 'The anterosuperior quadrant (1–3 o’clock) is the variant danger zone: always trace the middle glenohumeral ligament across consecutive slices so you never confuse it with a torn labral flap.',
-          attr: 'Kadi et al., J Belg Soc Radiol 2017 (PMC6251069, CC-BY 4.0)',
-          pins: [
-            { n: 1, x: 46, y: 22, name: 'Subscapularis Tendon', pearl: 'Broad low-signal tendon coursing anterior to the joint capsule and MGHL.' },
-            { n: 2, x: 58, y: 36, name: 'Middle Glenohumeral Ligament (MGHL)', pearl: 'Normal variant spectrum ranges from absent (~30%) to thickened cord-like (watch for Buford!).' },
-            { n: 3, x: 60, y: 48, name: 'Anterior Glenoid Labrum', pearl: 'Intact triangular fibrocartilage anchored cleanly to the anterior glenoid rim.' },
-            { n: 4, x: 27, y: 45, name: 'Humeral Head', pearl: 'Verify absence of a posterolateral Hill-Sachs notch at this coracoid-adjacent level.' }
-          ]
-        },
-        {
-          src: 'assets/images/stacks/axial_04.jpg',
-          seq: 'Axial PD FS', level: '4 / 5 · Mid-Glenoid (Standard Labral Level)',
-          title: 'Mid-Glenoid — Standard Labrum, Subscapularis & LHBT Level',
-          desc: 'The classic axial workhorse slice for the anterior/posterior labrum, subscapularis footprint on the lesser tuberosity, LHBT seated in the bicipital groove, and coracoid tip.',
-          attr: 'Ashir et al., Pol J Radiol 2020 (PMC7509696, CC-BY-NC)',
-          pins: [
-            { n: 1, x: 70, y: 21, name: 'LHBT in Bicipital Groove', pearl: 'Round, dark, centered between lesser and greater tuberosities.' },
-            { n: 2, x: 55, y: 25, name: 'Subscapularis Insertion', pearl: 'Inserts broadly onto lesser tuberosity; cysts here correlate with SSC tendinopathy.' },
-            { n: 3, x: 47, y: 36, name: 'Anterior Labrum', pearl: 'Normal dark triangle; remember no normal labral holes exist BELOW 3 o’clock.' },
-            { n: 4, x: 58, y: 57, name: 'Posterior Labrum', pearl: 'Inspect for posterior rim dysplasia ("lazy J" or delta shape) and Kim lesions.' },
-            { n: 5, x: 39, y: 17, name: 'Coracoid Process Tip', pearl: 'Golden rule: posterolateral humeral defects AT or ABOVE this tip are true Hill-Sachs lesions.' },
-            { n: 6, x: 82, y: 65, name: 'Deltoid Muscle', pearl: 'Internal signal control when evaluating quadrilateral space denervation.' }
-          ]
-        },
-        {
-          src: 'assets/images/stacks/axial_05.jpg',
-          seq: 'Axial T1 FS MRA', level: '5 / 5 · Inferior Glenoid (IGHL / Axillary Pouch)',
-          title: 'Inferior Glenoid — IGHL Anterior & Posterior Bands',
-          desc: 'Lowest joint-level slices capture the distended axillary pouch bordered by the anterior and posterior bands of the inferior glenohumeral ligament (primary stabilizer at 90° abduction).',
-          attr: 'Kadi et al., J Belg Soc Radiol 2017 (PMC6251069, CC-BY 4.0)',
-          pins: [
-            { n: 1, x: 78, y: 33, name: 'Anterior Band of IGHL', pearl: 'Arises inseparably from the 2–4 o’clock labral base; main barrier to anterior dislocation at 90° abduction.' },
-            { n: 2, x: 36, y: 65, name: 'Posterior Band of IGHL', pearl: 'Arises from 7–9 o’clock labral base; check for reverse HAGL in posterior instability.' },
-            { n: 3, x: 51, y: 21, name: 'Extra-Articular LHBT', pearl: 'Surrounded smoothly by contrast inside its communicating synovial tendon sheath.' }
-          ]
-        }
-      ],
-      coronal: [
-        {
-          src: 'assets/images/stacks/coronal_01.jpg',
-          seq: 'Obl. Coronal PD FS', level: '1 / 5 · Anterior (Subscapularis & Coracoid)',
-          title: 'Anterior Cut — Comma-Shaped Subscapularis Footprint',
-          desc: 'The most anterior oblique coronal slices show the curved "comma-shaped" tendinous insertion of subscapularis and its relationship to the coracoid process and subcoracoid space.',
-          attr: 'Yubran et al., Insights Imaging 2024 (PMC10899560, CC-BY 4.0)',
-          pins: [
-            { n: 1, x: 22, y: 55, name: 'Subscapularis Footprint ("Comma")', pearl: 'Cranial fibers are the first to tear; inspect for medial retraction ("bridging sign").' },
-            { n: 2, x: 67, y: 29, name: 'Coracoid Process', pearl: 'Assess coracohumeral distance (<6 mm raises suspicion for subcoracoid impingement).' },
-            { n: 3, x: 52, y: 41, name: 'Subcoracoid / Rotator Interval Region', pearl: 'Obliteration of fat here supports adhesive capsulitis in clinically stiff shoulders.' }
-          ]
-        },
-        {
-          src: 'assets/images/stacks/coronal_02.jpg',
-          seq: 'Obl. Coronal T1', level: '2 / 5 · Mid-Anterior (Supraspinatus & AC Joint)',
-          title: 'Mid-Anterior Cut — Supraspinatus Tendon & AC Joint (T1)',
-          desc: 'Classic non-fat-suppressed T1 coronal anatomy showing the supraspinatus tendon gliding beneath the AC joint and acromion with bright normal epiphyseal marrow.',
-          attr: 'Ashir et al., Pol J Radiol 2020 (PMC7509696, CC-BY-NC)',
-          pins: [
-            { n: 1, x: 72, y: 31, name: 'Supraspinatus Tendon', pearl: 'Uniform low-signal band. Beware magic angle artifact 1 cm proximal to footprint on short-TE images.' },
-            { n: 2, x: 36, y: 25, name: 'Supraspinatus Muscle Belly', pearl: 'Evaluate volume and rule out ganglion cyst tracking medially.' },
-            { n: 3, x: 69, y: 20, name: 'Acromion', pearl: 'Check for inferior enthesophytes or lateral downsloping narrowing the acromiohumeral interval.' },
-            { n: 4, x: 52, y: 16, name: 'Distal Clavicle / AC Joint', pearl: 'Inferior osteophytes can indent the supraspinatus myotendinous junction.' },
-            { n: 5, x: 68, y: 49, name: 'Humeral Head Epiphysis', pearl: 'Homogeneously bright fatty marrow on T1; low signal here is pathologic.' }
-          ]
-        },
-        {
-          src: 'assets/images/stacks/coronal_03.jpg',
-          seq: 'Obl. Coronal T2 FS', level: '3 / 5 · Mid-Glenoid (Fluid-Sensitive Cuff)',
-          title: 'Mid-Glenoid Cut — Fluid-Sensitive Supraspinatus & Labrum (T2 FS)',
-          desc: 'Fluid-sensitive oblique coronal slice confirms intact supraspinatus continuity, superior labral attachment, subacromial-subdeltoid bursa, and normal humeral cartilage.',
-          attr: 'Farshad-Amacker et al., Sports Health 2013 (PMC3548665, CC-BY-NC)',
-          pins: [
-            { n: 1, x: 22, y: 29, name: 'Supraspinatus Footprint (T2 FS)', pearl: 'True partial/full-thickness tears show bright fluid signal persisting on long-TE T2 FS.' },
-            { n: 2, x: 55, y: 29, name: 'Superior Labrum / Biceps Anchor', pearl: 'Differentiate smooth medial sublabral recess (<2 mm) from laterally directed Type II SLAP tear.' },
-            { n: 3, x: 44, y: 15, name: 'Acromion / Subacromial Space', pearl: 'Normal fat plane separates cuff from acromial undersurface.' },
-            { n: 4, x: 61, y: 61, name: 'Inferior Glenoid / Axillary Capsule', pearl: 'Check capsular thickness (<4 mm normal) and absence of pericapsular edema.' }
-          ]
-        },
-        {
-          src: 'assets/images/stacks/coronal_04.jpg',
-          seq: 'Obl. Coronal T1 FS MRA', level: '4 / 5 · Mid-Inferior (Normal U-Shaped IGHL)',
-          title: 'Mid-Inferior Cut — Normal U-Shaped Axillary Pouch (IGHL)',
-          desc: 'MR arthrography distends the inferior glenohumeral ligament pouch into a crisp, smooth, watertight "U-shape" attaching directly to the humeral neck.',
-          attr: 'Kadi et al., J Belg Soc Radiol 2017 (PMC6251069, CC-BY 4.0)',
-          pins: [
-            { n: 1, x: 64, y: 73, name: 'Normal U-Shaped Axillary Pouch (IGHL)', pearl: 'Compare directly with the "J-sign" of a HAGL lesion (Tab 3) where the humeral attachment fails.' },
-            { n: 2, x: 66, y: 21, name: 'Superior Labrum / Anchor', pearl: 'No contrast undermining into labral substance.' },
-            { n: 3, x: 38, y: 43, name: 'Humeral Head Epiphysis', pearl: 'Smooth curved articular cartilage covered by thin intra-articular contrast.' }
-          ]
-        },
-        {
-          src: 'assets/images/stacks/coronal_05.jpg',
-          seq: 'Obl. Coronal PD FS', level: '5 / 5 · Posterior (Marrow & Bare Area)',
-          title: 'Posterior Cut — Marrow Reconversion & Cortical Integrity',
-          desc: 'Posterior coronal slices verify normal symmetric red marrow reconversion in the metaphysis/diaphysis (sparing the epiphysis), cortical thickness, and posterior cuff bulk.',
-          attr: 'Kadi et al., J Belg Soc Radiol 2017 (PMC6251069, CC-BY 4.0)',
-          pins: [
-            { n: 1, x: 46, y: 52, name: 'Physiologic Red Marrow Reconversion', pearl: 'Patchy intermediate signal confined to metaphysis/diaphysis — NEVER involves the epiphysis (unlike tumor/infiltration).' },
-            { n: 2, x: 49, y: 71, name: 'Cortical Bone', pearl: 'Crisp, uniform low-signal black rim on all pulse sequences.' },
-            { n: 3, x: 46, y: 22, name: 'Fatty Epiphyseal Marrow', pearl: 'Suppresses uniformly dark on fat-suppressed PD/T2.' }
-          ]
-        }
-      ],
-      sagittal: [
-        {
-          src: 'assets/images/stacks/sagittal_01.jpg',
-          seq: 'Obl. Sagittal PD FS', level: '1 / 4 · Medial Y-View (Tangent Sign)',
-          title: 'Medial Scapular Y-View — Tangent Sign & All 4 Cuff Muscles',
-          desc: 'Taken where the scapular spine meets the scapular body (most medial "Y" slice). Standard landmark for the Tangent sign (black line) and Goutallier fatty infiltration grading (on T1).',
-          attr: 'Farshad-Amacker et al., Sports Health 2013 (PMC3548665, CC-BY-NC)',
-          pins: [
-            { n: 1, x: 34, y: 21, name: 'Supraspinatus Belly (Negative Tangent Sign)', pearl: 'Line connecting top of coracoid to top of scapular spine passes BELOW the upper margin of SS = normal bulk.' },
-            { n: 2, x: 64, y: 48, name: 'Infraspinatus Muscle Belly', pearl: 'Isolated edema/atrophy here → look immediately at the spinoglenoid notch for a paralabral cyst!' },
-            { n: 3, x: 64, y: 62, name: 'Teres Minor Muscle Belly', pearl: 'Isolated atrophy/edema → inspect the quadrilateral space (axillary nerve).' },
-            { n: 4, x: 24, y: 59, name: 'Subscapularis Muscle Belly', pearl: 'Evaluate superior slips for fatty streaks in chronic SSC tears.' }
-          ]
-        },
-        {
-          src: 'assets/images/stacks/sagittal_02.jpg',
-          seq: 'Obl. Sagittal T1', level: '2 / 4 · Glenoid Level (Goutallier T1)',
-          title: 'Glenoid-Level Y-View (Non-FS T1 for Goutallier Grading)',
-          desc: 'Non-fat-suppressed T1 is MANDATORY for accurate Goutallier grading (0–4). Fat appears bright white against intermediate gray muscle fibers.',
-          attr: 'Ashir et al., Pol J Radiol 2020 (PMC7509696, CC-BY-NC)',
-          pins: [
-            { n: 1, x: 46, y: 25, name: 'Supraspinatus Muscle (Goutallier 0)', pearl: 'Homogeneous gray belly with zero fatty streaks.' },
-            { n: 2, x: 59, y: 15, name: 'Scapular Spine / Acromial Arch', pearl: 'Scroll laterally to classify Bigliani Type I (flat), II (curved), or III (hooked).' },
-            { n: 3, x: 29, y: 27, name: 'Coracoid Process', pearl: 'Anterior border of the rotator interval triangle.' },
-            { n: 4, x: 69, y: 45, name: 'Infraspinatus Muscle', pearl: 'Compare signal symmetry with deltoid and supraspinatus.' },
-            { n: 5, x: 31, y: 49, name: 'Subscapularis Muscle', pearl: 'Normal pennate architecture without fat replacement.' }
-          ]
-        },
-        {
-          src: 'assets/images/stacks/sagittal_03.jpg',
-          seq: 'Obl. Sagittal PD MRA', level: '3 / 4 · Glenohumeral Ligament Plane',
-          title: 'Glenohumeral Ligaments — IGHL Anterior/Posterior Bands & CHL',
-          desc: 'En-face sagittal arthrogram cleanly separates the anterior and posterior bands of the IGHL cradling the axillary recess, plus the coracohumeral ligament in the rotator interval.',
-          attr: 'Kadi et al., J Belg Soc Radiol 2017 (PMC6251069, CC-BY 4.0)',
-          pins: [
-            { n: 1, x: 40, y: 68, name: 'Anterior Band of IGHL', pearl: 'Primary static stabilizer against anterior translation in abduction/external rotation.' },
-            { n: 2, x: 68, y: 68, name: 'Posterior Band of IGHL', pearl: 'Thickening/edema indicates adhesive capsulitis; humeral detachment = reverse HAGL.' },
-            { n: 3, x: 29, y: 21, name: 'Coracohumeral Ligament (CHL)', pearl: 'Roof of rotator interval; thickening ≥3–4 mm is a classic sign of adhesive capsulitis.' }
-          ]
-        },
-        {
-          src: 'assets/images/stacks/sagittal_04.jpg',
-          seq: 'Obl. Sagittal T1 FS MRA', level: '4 / 4 · Lateral Cuff Footprint',
-          title: 'Lateral Sagittal Cuff Arc — Continuous Tendon Architecture',
-          desc: 'The outermost sagittal slice traces the smooth fan-like rotator cuff arc draping over the humeral head (SSC anteriorly → LHBT → SSM → ISM → TM posteriorly) — ideal for AP tear width.',
-          attr: 'Ahmad et al., Radiol Res Pract 2022 (PMC8767392, CC-BY 4.0)',
-          pins: [
-            { n: 1, x: 44, y: 28, name: 'Intra-Articular LHBT', pearl: 'Oval dark structure tucked inside the rotator interval beneath the CHL.' },
-            { n: 2, x: 56, y: 22, name: 'Supraspinatus Tendon (SSM)', pearl: 'Measure AP tear width (mm) directly along this curved lateral plane.' },
-            { n: 3, x: 76, y: 48, name: 'Infraspinatus Tendon (ISM)', pearl: 'Blends imperceptibly with posterior supraspinatus fibers.' },
-            { n: 4, x: 76, y: 65, name: 'Teres Minor (TM)', pearl: 'Inferiormost posterior cuff tendon — rarely torn in isolation.' },
-            { n: 5, x: 32, y: 46, name: 'Subscapularis Tendon (SSC)', pearl: 'Intact cranial-to-caudal thickness anterior to humeral head.' }
-          ]
-        }
-      ]
-    };
-
-    const CLOCK_ZONES = [
-      { id: '11-1', label: '11–1', startDeg: -120, endDeg: -60, color: '#0ea5e9',
-        title: '11:00–1:00 · Superior Labrum & Biceps Anchor',
-        normal: 'LHBT attaches to the supraglenoid tubercle and superior labrum (biceps-labral complex); SGHL originates anterosuperiorly.',
-        variants: 'Sublabral Recess (sulcus): up to ~73% prevalence. Smooth, <2 mm, curves medially toward glenoid neck, ends at or anterior to biceps anchor.',
-        pathology: 'SLAP Tears (Snyder I–IV): Irregular cleft extending laterally or posterior to the biceps anchor. Always inspect for posterosuperior paralabral cysts!' },
-      { id: '1-3', label: '1–3', startDeg: -60, endDeg: 0, color: '#8b5cf6',
-        title: '1:00–3:00 · Anterosuperior Labrum ("Variant Danger Zone")',
-        normal: 'Thin labral margin; origin of Middle Glenohumeral Ligament (MGHL) just beneath SGHL.',
-        variants: 'Sublabral Foramen (~11%, smooth hole communicating with subscapularis recess) and Buford Complex (1.5–2%, absent labrum + cord-like MGHL).',
-        pathology: 'Isolated tears here are uncommon without instability or SLAP extension. Never mistake a Buford MGHL for a displaced anterior labral flap!' },
-      { id: '3-6', label: '3–6', startDeg: 0, endDeg: 90, color: '#f43f5e',
-        title: '3:00–6:00 · Anteroinferior Labrum ("Instability Zone")',
-        normal: 'Firmly anchored to glenoid rim; inseparable origin of the Anterior Band of IGHL (main passive stabilizer at 90° abduction).',
-        variants: 'No normal holes or recesses exist below the equator (3 o’clock)! Any cleft below 3 o’clock is abnormal until proven otherwise.',
-        pathology: 'Bankart, Bony Bankart, Perthes (intact periosteum), ALPSA (medialized rolled sleeve), GLAD (chondral injury), and Type V SLAP extension.' },
-      { id: '6-9', label: '6–9', startDeg: 90, endDeg: 180, color: '#f59e0b',
-        title: '6:00–9:00 · Posteroinferior Labrum',
-        normal: 'Posterior band of IGHL attaches at 7–9 o’clock; stabilizes against posterior humeral translation.',
-        variants: 'Variable posterior rim shape (triangular, rounded/"lazy J", delta); glenoid dysplasia/hypoplasia predisposes to instability.',
-        pathology: 'Reverse Bankart, Kim lesion (concealed incomplete tear), POLPSA, and Reverse HAGL.' },
-      { id: '9-11', label: '9–11', startDeg: 180, endDeg: 240, color: '#10b981',
-        title: '9:00–11:00 · Posterosuperior Labrum ("Thrower’s Zone")',
-        normal: 'Contacts articular side of posterior supraspinatus & anterior infraspinatus in abduction/external rotation (ABER).',
-        variants: 'Normal meniscoid labral tip occasionally present without detachment.',
-        pathology: 'Internal impingement (posteromedial abutment + PASTA tear + posterosuperior labral tear) and spinoglenoid paralabral cysts.' }
-    ];
-
-    const VARIANTS = [
-      { src: 'assets/images/variants/var_recess.jpg', title: 'Sublabral Recess (Sulcus)', mimic: 'Mimics: Type II SLAP Tear',
-        attr: 'Kadi et al., J Belg Soc Radiol 2017 (PMC6251069, CC-BY 4.0)',
-        key: 'Smooth linear fluid/contrast <2 mm wide undercutting the superior labrum at 11–1 o’clock, directed MEDIALLY following the glenoid cartilage curve and ending before the posterior biceps anchor.',
-        pins: [{ n: 1, x: 66, y: 38, name: 'Sublabral Recess', pearl: 'Curves medially, smooth edges, <2 mm width. Compare with Type II SLAP in Tab 3.' },
-               { n: 2, x: 60, y: 32, name: 'Superior Labrum / Anchor', pearl: 'Remains firmly attached without lateral or posterior undermining.' }] },
-      { src: 'assets/images/variants/var_foramen.jpg', title: 'Sublabral Foramen (Hole)', mimic: 'Mimics: Anterosuperior Labral Tear',
-        attr: 'Kadi et al., J Belg Soc Radiol 2017 (PMC6251069, CC-BY 4.0)',
-        key: 'Normal developmental detachment strictly between 1–3 o’clock (~11% population), communicating with the subscapularis recess. Smooth, rounded edges; never extends inferior to 3 o’clock.',
-        pins: [{ n: 1, x: 65, y: 42, name: 'Sublabral Foramen (1–3 o’clock)', pearl: 'Smooth cleft into subscapularis recess; stops at or above equator.' },
-               { n: 2, x: 72, y: 34, name: 'Middle GHL (MGHL)', pearl: 'Check adjacent MGHL thickness — if cord-like with ABSENT labrum, call Buford complex.' }] },
-      { src: 'assets/images/variants/var_buford.jpg', title: 'Buford Complex (1.5–2%)', mimic: 'Mimics: Displaced Anterior Labral Flap',
-        attr: 'Kadi et al., J Belg Soc Radiol 2017 (PMC6251069, CC-BY 4.0)',
-        key: 'Triad: (1) Absent anterosuperior labrum (1–3 o’clock), (2) Thickened cord-like MGHL attaching directly to anterosuperior glenoid, (3) Normal inferior labrum below 3 o’clock.',
-        pins: [{ n: 1, x: 68, y: 36, name: 'Cord-like MGHL', pearl: 'Trace craniocaudally — courses obliquely onto subscapularis, proving it is a ligament, not a torn labrum.' },
-               { n: 2, x: 60, y: 50, name: 'Absent Anterosuperior Labrum', pearl: 'Congenitally absent 1–3 o’clock labrum. Do NOT repair!' },
-               { n: 3, x: 75, y: 25, name: 'Subscapularis Tendon', pearl: 'Intact tendon running directly anterior to the cord-like MGHL.' }] },
-      { src: 'assets/images/variants/var_flattening.jpg', title: 'Physiologic Humeral Flattening', mimic: 'Mimics: Hill-Sachs Impaction Fracture',
-        attr: 'Kadi et al., J Belg Soc Radiol 2017 (PMC6251069, CC-BY 4.0)',
-        key: 'Normal shallow notch along the posterolateral humeral neck. GOLDEN RULE: physiologic flattening lies BELOW the coracoid tip, has smooth cortex, and shows zero marrow edema.',
-        pins: [{ n: 1, x: 83, y: 52, name: 'Normal Posterolateral Flattening', pearl: 'Below coracoid tip level with smooth intact cortex and no edema.' },
-               { n: 2, x: 31, y: 24, name: 'Bicipital Groove (LHBT)', pearl: 'Anterior landmark confirming slice level.' }] },
-      { src: 'assets/images/variants/var_bare_area.jpg', title: 'Posterolateral Bare Area & Pseudocysts', mimic: 'Mimics: Chondral Defect / Degenerative Cysts',
-        attr: 'Kadi et al., J Belg Soc Radiol 2017 (PMC6251069, CC-BY 4.0)',
-        key: 'Normal bare area between posterior capsule insertion and articular cartilage edge, often with tiny benign fibrocystic changes communicating with the joint. True chondral defects lie more medially.',
-        pins: [{ n: 1, x: 78, y: 37, name: 'Bare Area Fibrocystic Change', pearl: 'Common incidental finding posterolaterally. Anterior cysts (lesser tuberosity) suggest subscapularis injury.' }] },
-      { src: 'assets/images/variants/norm_pulley.jpg', title: 'Biceps Pulley System (Normal)', mimic: 'Key Landmark for Hidden SSC/LHBT Injury',
-        attr: 'Kadi et al., J Belg Soc Radiol 2017 (PMC6251069, CC-BY 4.0)',
-        key: 'Soft-tissue sling stabilizing the LHBT as it turns from intra-articular to intertubercular groove, formed by fusion of CHL, SGHL, and superior subscapularis/supraspinatus fibers.',
-        pins: [{ n: 1, x: 56, y: 30, name: 'Biceps Pulley Roof', pearl: 'CHL + SGHL + transverse humeral fibers.' },
-               { n: 2, x: 54, y: 42, name: 'LHBT at Groove Entry', pearl: 'Medial subluxation predicts pulley tear ± cranial SSC tear.' },
-               { n: 3, x: 73, y: 45, name: 'SGHL', pearl: 'Courses nearly parallel to LHBT toward coracoid base.' }] },
-      { src: 'assets/images/variants/norm_assaki.jpg', title: 'Tubercle of Assaki (Glenoid)', mimic: 'Mimics: Central Glenoid Cartilage Ulcer',
-        attr: 'Kadi et al., J Belg Soc Radiol 2017 (PMC6251069, CC-BY 4.0)',
-        key: 'Normal focal subchondral bone ridge at the mid-third of the glenoid fossa with smooth overlying focal cartilage thinning and zero subchondral edema.',
-        pins: [{ n: 1, x: 42, y: 44, name: 'Tubercle of Assaki', pearl: 'Normal focal elevation of central glenoid subchondral plate.' },
-               { n: 2, x: 38, y: 48, name: 'Thinned Overlying Cartilage', pearl: 'Developmental thinning — do not call traumatic chondral ulcer.' }] }
-    ];
-
-    const CHECKLIST = [
-      { id: 'c1', title: '1. Rotator Cuff & Muscle Quality', detail: 'Evaluate SS, IS, SSC, TM tendons for continuity, delamination, AP width, Patte retraction, Goutallier (0–4 on sagittal T1 Y-view), and Tangent sign.' },
-      { id: 'c2', title: '2. Biceps Anchor & Pulley Sling', detail: 'Trace LHBT from 12 o’clock anchor through rotator interval into bicipital groove. Medial subluxation mandates close inspection of cranial SSC tendon.' },
-      { id: 'c3', title: '3. Labrum & Glenohumeral Ligaments', detail: 'Sweep 12→3→6→9→12 clockwise. Distinguish 11–3 o’clock variants (recess, foramen, Buford) from true tears. Check anterior capsular insertion & IGHL.' },
-      { id: 'c4', title: '4. Osseous Structures & Cartilage', detail: 'Check glenoid bone loss %, version/dysplasia, Hill-Sachs above coracoid tip (compute On/Off-Track), and exclude bare area / tubercle of Assaki mimics.' },
-      { id: 'c5', title: '5. Acromion & AC Joint', detail: 'Bigliani type I–III (sagittal), lateral downsloping (coronal), os acromiale (axial — report before acromioplasty!), AC osteolysis, geyser sign.' },
-      { id: 'c6', title: '6. Bursae & Capsular Recesses', detail: 'Check SASD & subcoracoid bursitis, loose bodies (mobile/dependent vs. non-dependent synovial folds), and axillary pouch thickness (≥4 mm = adhesive capsulitis).' },
-      { id: 'c7', title: '7. Neurovascular Spaces', detail: 'Inspect suprascapular notch (SS+IS denervation), spinoglenoid notch (isolated IS denervation), and quadrilateral space (TM ± deltoid).' },
-      { id: 'c8', title: '8. Bone Marrow & Soft Tissues', detail: 'Distinguish symmetric metaphysodiaphyseal red marrow reconversion (T1 > muscle, spares epiphysis) from infiltrative marrow disease or occult fracture.' }
-    ];
-
-    // ==================== INLINE ILLUSTRATIVE SVG DIAGRAMS (CLICK-TO-EXPAND) ====================
-    const DIAGRAMS = {
-      bankart: `
-        <svg viewBox="0 0 680 185" class="w-full min-w-[520px] h-auto" aria-label="Bankart vs Perthes vs ALPSA vs GLAD schematic">
-          <g transform="translate(8,8)">
-            <rect width="156" height="168" rx="8" fill="var(--card)" stroke="var(--border)"/>
-            <text x="78" y="20" text-anchor="middle" fill="var(--foreground)" font-size="12" font-weight="700">Bankart</text>
-            <path d="M52 55 L110 55 L110 120 L52 120 Z" fill="var(--muted-foreground)" opacity="0.25" stroke="var(--foreground)" stroke-width="1.5"/>
-            <path d="M48 62 L32 82 L48 92 Z" fill="var(--error)" stroke="#fff" stroke-width="1"/>
-            <line x1="50" y1="60" x2="30" y2="38" stroke="var(--warning)" stroke-width="2.5" stroke-dasharray="4 3"/>
-            <text x="78" y="140" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">Labrum + periosteum</text>
-            <text x="78" y="156" text-anchor="middle" fill="var(--error)" font-size="12" font-weight="600">both torn</text>
-          </g>
-          <g transform="translate(176,8)">
-            <rect width="156" height="168" rx="8" fill="var(--card)" stroke="var(--border)"/>
-            <text x="78" y="20" text-anchor="middle" fill="var(--foreground)" font-size="12" font-weight="700">Perthes</text>
-            <path d="M52 55 L110 55 L110 120 L52 120 Z" fill="var(--muted-foreground)" opacity="0.25" stroke="var(--foreground)" stroke-width="1.5"/>
-            <path d="M46 66 L36 86 L48 92 Z" fill="var(--error)" stroke="#fff" stroke-width="1"/>
-            <path d="M52 118 Q28 85 48 56" fill="none" stroke="var(--success)" stroke-width="2.5"/>
-            <text x="78" y="140" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">Periosteum INTACT</text>
-            <text x="78" y="156" text-anchor="middle" fill="var(--success)" font-size="12" font-weight="600">Best on ABER</text>
-          </g>
-          <g transform="translate(344,8)">
-            <rect width="156" height="168" rx="8" fill="var(--card)" stroke="var(--border)"/>
-            <text x="78" y="20" text-anchor="middle" fill="var(--foreground)" font-size="12" font-weight="700">ALPSA</text>
-            <path d="M52 55 L110 55 L110 120 L52 120 Z" fill="var(--muted-foreground)" opacity="0.25" stroke="var(--foreground)" stroke-width="1.5"/>
-            <circle cx="80" cy="112" r="9" fill="var(--error)" stroke="#fff" stroke-width="1"/>
-            <path d="M108 118 Q76 128 52 58" fill="none" stroke="var(--warning)" stroke-width="2.5"/>
-            <text x="78" y="140" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">Rolled medially on</text>
-            <text x="78" y="156" text-anchor="middle" fill="var(--warning)" font-size="12" font-weight="600">scapular neck</text>
-          </g>
-          <g transform="translate(512,8)">
-            <rect width="156" height="168" rx="8" fill="var(--card)" stroke="var(--border)"/>
-            <text x="78" y="20" text-anchor="middle" fill="var(--foreground)" font-size="12" font-weight="700">GLAD</text>
-            <path d="M52 55 L110 55 L110 120 L52 120 Z" fill="var(--muted-foreground)" opacity="0.25" stroke="var(--foreground)" stroke-width="1.5"/>
-            <rect x="46" y="60" width="6" height="32" fill="var(--primary)"/>
-            <rect x="46" y="68" width="12" height="14" fill="var(--error)"/>
-            <path d="M46 60 L34 74 L46 84 Z" fill="var(--warning)" stroke="#fff" stroke-width="1"/>
-            <text x="78" y="140" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">Superficial tear +</text>
-            <text x="78" y="156" text-anchor="middle" fill="var(--primary)" font-size="12" font-weight="600">cartilage defect</text>
-          </g>
-        </svg>`,
-      hillsachs: `
-        <svg viewBox="0 0 640 185" class="w-full min-w-[480px] h-auto" aria-label="On-Track vs Off-Track Hill-Sachs glenoid track schematic">
-          <g transform="translate(12,10)">
-            <rect width="295" height="165" rx="10" fill="var(--card)" stroke="var(--border)"/>
-            <text x="147" y="22" text-anchor="middle" fill="var(--success)" font-size="13" font-weight="700">ON-TRACK (HSI ≤ GT)</text>
-            <circle cx="150" cy="92" r="52" fill="var(--secondary)" stroke="var(--foreground)" stroke-width="2"/>
-            <rect x="112" y="45" width="76" height="94" fill="var(--primary)" opacity="0.22" stroke="var(--primary)" stroke-dasharray="4 3"/>
-            <path d="M168 48 L192 66 L176 80 L158 64 Z" fill="var(--success)" opacity="0.75"/>
-            <text x="150" y="102" text-anchor="middle" fill="var(--foreground)" font-size="12" font-weight="600">GT = 0.83D−d</text>
-            <text x="147" y="156" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">Defect stays inside track → Bankart repair</text>
-          </g>
-          <g transform="translate(332,10)">
-            <rect width="295" height="165" rx="10" fill="var(--card)" stroke="var(--border)"/>
-            <text x="147" y="22" text-anchor="middle" fill="var(--error)" font-size="13" font-weight="700">OFF-TRACK (HSI &gt; GT)</text>
-            <circle cx="150" cy="92" r="52" fill="var(--secondary)" stroke="var(--foreground)" stroke-width="2"/>
-            <rect x="122" y="45" width="60" height="94" fill="var(--primary)" opacity="0.22" stroke="var(--primary)" stroke-dasharray="4 3"/>
-            <path d="M110 52 L195 72 L182 96 L102 74 Z" fill="var(--error)" opacity="0.72"/>
-            <text x="147" y="156" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">Spills medial to GT → Remplissage / Latarjet</text>
-          </g>
-        </svg>`,
-      rc_ft: `
-        <svg viewBox="0 0 640 175" class="w-full min-w-[480px] h-auto" aria-label="Patte rotator cuff retraction stages schematic">
-          <g transform="translate(10,10)">
-            <rect width="620" height="155" rx="10" fill="var(--card)" stroke="var(--border)"/>
-            <text x="310" y="22" text-anchor="middle" fill="var(--foreground)" font-size="13" font-weight="700">Patte Retraction Stages (Coronal Oblique Plane)</text>
-            <path d="M80 78 Q170 30 265 78 L265 130 L80 130 Z" fill="var(--muted-foreground)" opacity="0.22" stroke="var(--foreground)" stroke-width="2"/>
-            <rect x="310" y="55" width="85" height="75" rx="6" fill="var(--muted-foreground)" opacity="0.22" stroke="var(--foreground)" stroke-width="2"/>
-            <line x1="90" y1="36" x2="90" y2="128" stroke="var(--success)" stroke-width="2" stroke-dasharray="4 3"/>
-            <line x1="175" y1="34" x2="175" y2="128" stroke="var(--warning)" stroke-width="2" stroke-dasharray="4 3"/>
-            <line x1="310" y1="36" x2="310" y2="128" stroke="var(--error)" stroke-width="2" stroke-dasharray="4 3"/>
-            <text x="90" y="145" text-anchor="middle" fill="var(--success)" font-size="12" font-weight="700">Stage I</text>
-            <text x="175" y="145" text-anchor="middle" fill="var(--warning)" font-size="12" font-weight="700">Stage II</text>
-            <text x="310" y="145" text-anchor="middle" fill="var(--error)" font-size="12" font-weight="700">Stage III</text>
-            <text x="505" y="64" text-anchor="middle" fill="var(--foreground)" font-size="12" font-weight="600">Stage I: Near footprint</text>
-            <text x="505" y="88" text-anchor="middle" fill="var(--foreground)" font-size="12" font-weight="600">Stage II: Humeral head apex</text>
-            <text x="505" y="112" text-anchor="middle" fill="var(--foreground)" font-size="12" font-weight="600">Stage III: Level of glenoid</text>
-          </g>
-        </svg>`,
-      goutallier: `
-        <svg viewBox="0 0 640 165" class="w-full min-w-[480px] h-auto" aria-label="Goutallier grades 0 to 4 summary schematic">
-          <g transform="translate(8,8)">
-            <rect width="116" height="148" rx="8" fill="var(--card)" stroke="var(--border)"/>
-            <circle cx="58" cy="70" r="32" fill="#475569"/>
-            <text x="58" y="22" text-anchor="middle" fill="var(--success)" font-size="12" font-weight="700">Grade 0</text>
-            <text x="58" y="128" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">0% fat (normal)</text>
-          </g>
-          <g transform="translate(134,8)">
-            <rect width="116" height="148" rx="8" fill="var(--card)" stroke="var(--border)"/>
-            <circle cx="58" cy="70" r="32" fill="#475569"/>
-            <path d="M40 58 L64 56 M44 76 L72 78" stroke="#fde047" stroke-width="2"/>
-            <text x="58" y="22" text-anchor="middle" fill="var(--success)" font-size="12" font-weight="700">Grade 1</text>
-            <text x="58" y="128" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">Fat streaks</text>
-          </g>
-          <g transform="translate(260,8)">
-            <rect width="116" height="148" rx="8" fill="var(--card)" stroke="var(--border)"/>
-            <circle cx="58" cy="70" r="32" fill="#475569"/>
-            <path d="M38 56 Q56 46 76 58 M36 74 Q58 66 80 76 M44 88 L72 86" fill="none" stroke="#fde047" stroke-width="4"/>
-            <text x="58" y="22" text-anchor="middle" fill="var(--warning)" font-size="12" font-weight="700">Grade 2</text>
-            <text x="58" y="128" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">&lt;50% fat</text>
-          </g>
-          <g transform="translate(386,8)">
-            <rect width="116" height="148" rx="8" fill="var(--card)" stroke="var(--border)"/>
-            <circle cx="58" cy="70" r="32" fill="#a16207"/>
-            <path d="M34 55 Q58 48 82 56 M34 72 L82 72 M38 88 L78 86" fill="none" stroke="#fef08a" stroke-width="7"/>
-            <text x="58" y="22" text-anchor="middle" fill="var(--error)" font-size="12" font-weight="700">Grade 3</text>
-            <text x="58" y="128" text-anchor="middle" fill="var(--error)" font-size="12" font-weight="600">=50% fat!</text>
-          </g>
-          <g transform="translate(512,8)">
-            <rect width="116" height="148" rx="8" fill="var(--card)" stroke="var(--border)"/>
-            <circle cx="58" cy="70" r="32" fill="#fef08a"/>
-            <path d="M42 64 L68 62 M46 78 L70 80" stroke="#475569" stroke-width="4"/>
-            <text x="58" y="22" text-anchor="middle" fill="var(--error)" font-size="12" font-weight="700">Grade 4</text>
-            <text x="58" y="128" text-anchor="middle" fill="var(--error)" font-size="12" font-weight="600">&gt;50% fat</text>
-          </g>
-        </svg>`,
-      ssc: `
-        <svg viewBox="0 0 600 165" class="w-full min-w-[460px] h-auto" aria-label="Biceps pulley sling axial schematic">
-          <g transform="translate(10,10)">
-            <rect width="275" height="145" rx="8" fill="var(--card)" stroke="var(--border)"/>
-            <text x="137" y="22" text-anchor="middle" fill="var(--success)" font-size="12" font-weight="700">Normal Pulley Sling (Axial)</text>
-            <path d="M55 95 L115 95 L128 112 L152 112 L165 95 L220 95" fill="none" stroke="var(--foreground)" stroke-width="3"/>
-            <circle cx="140" cy="96" r="11" fill="var(--primary)"/>
-            <path d="M72 86 Q140 60 205 86" fill="none" stroke="var(--success)" stroke-width="4"/>
-            <text x="140" y="54" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">CHL / SGHL + SSC roof</text>
-            <text x="137" y="134" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">LHBT centered in bicipital groove</text>
-          </g>
-          <g transform="translate(310,10)">
-            <rect width="275" height="145" rx="8" fill="var(--card)" stroke="var(--border)"/>
-            <text x="137" y="22" text-anchor="middle" fill="var(--error)" font-size="12" font-weight="700">SSC Tear + Medial LHBT Subluxation</text>
-            <path d="M55 95 L115 95 L128 112 L152 112 L165 95 L220 95" fill="none" stroke="var(--foreground)" stroke-width="3"/>
-            <circle cx="188" cy="86" r="11" fill="var(--error)"/>
-            <path d="M72 86 Q108 66 132 76" fill="none" stroke="var(--warning)" stroke-width="4" stroke-dasharray="5 3"/>
-            <path d="M150 92 L173 88" stroke="var(--error)" stroke-width="2.5"/>
-            <text x="137" y="134" text-anchor="middle" fill="var(--error)" font-size="12" font-weight="600">Medial migration → check cranial SSC!</text>
-          </g>
-        </svg>`,
-      slap: `
-        <svg viewBox="0 0 600 165" class="w-full min-w-[460px] h-auto" aria-label="Sublabral recess vs Type II SLAP schematic">
-          <g transform="translate(10,10)">
-            <rect width="275" height="145" rx="8" fill="var(--card)" stroke="var(--border)"/>
-            <text x="137" y="22" text-anchor="middle" fill="var(--success)" font-size="12" font-weight="700">Sublabral Recess (Variant)</text>
-            <rect x="130" y="65" width="90" height="58" rx="6" fill="var(--muted-foreground)" opacity="0.25" stroke="var(--foreground)" stroke-width="2"/>
-            <path d="M132 65 L124 38 L148 65 Z" fill="var(--primary)"/>
-            <path d="M129 66 Q142 56 154 64" fill="none" stroke="var(--success)" stroke-width="4"/>
-            <text x="137" y="138" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">Smooth, &lt;2 mm, curves MEDIALLY</text>
-          </g>
-          <g transform="translate(310,10)">
-            <rect width="275" height="145" rx="8" fill="var(--card)" stroke="var(--border)"/>
-            <text x="137" y="22" text-anchor="middle" fill="var(--error)" font-size="12" font-weight="700">Type II SLAP Tear</text>
-            <rect x="130" y="65" width="90" height="58" rx="6" fill="var(--muted-foreground)" opacity="0.25" stroke="var(--foreground)" stroke-width="2"/>
-            <path d="M128 63 L112 36 L142 56 Z" fill="var(--primary)"/>
-            <path d="M130 66 Q116 52 104 54" fill="none" stroke="var(--error)" stroke-width="5"/>
-            <text x="137" y="138" text-anchor="middle" fill="var(--error)" font-size="12" font-weight="600">Irregular, &gt;2 mm, curves LATERALLY</text>
-          </g>
-        </svg>`,
-      hagl: `
-        <svg viewBox="0 0 600 165" class="w-full min-w-[460px] h-auto" aria-label="Normal U-shaped pouch vs HAGL J-sign schematic">
-          <g transform="translate(10,10)">
-            <rect width="275" height="145" rx="8" fill="var(--card)" stroke="var(--border)"/>
-            <text x="137" y="22" text-anchor="middle" fill="var(--success)" font-size="12" font-weight="700">Normal Axillary Pouch ("U-Sign")</text>
-            <rect x="55" y="42" width="42" height="80" rx="10" fill="var(--muted-foreground)" opacity="0.3" stroke="var(--foreground)" stroke-width="2"/>
-            <rect x="175" y="42" width="42" height="50" rx="6" fill="var(--muted-foreground)" opacity="0.3" stroke="var(--foreground)" stroke-width="2"/>
-            <path d="M97 76 Q136 122 175 76" fill="none" stroke="var(--primary)" stroke-width="5"/>
-            <text x="137" y="136" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">Watertight IGHL attaches to humeral neck</text>
-          </g>
-          <g transform="translate(310,10)">
-            <rect width="275" height="145" rx="8" fill="var(--card)" stroke="var(--border)"/>
-            <text x="137" y="22" text-anchor="middle" fill="var(--error)" font-size="12" font-weight="700">HAGL Lesion ("J-Sign")</text>
-            <rect x="55" y="42" width="42" height="80" rx="10" fill="var(--muted-foreground)" opacity="0.3" stroke="var(--foreground)" stroke-width="2"/>
-            <rect x="175" y="42" width="42" height="50" rx="6" fill="var(--muted-foreground)" opacity="0.3" stroke="var(--foreground)" stroke-width="2"/>
-            <path d="M175 76 Q164 118 118 112" fill="none" stroke="var(--error)" stroke-width="5"/>
-            <path d="M118 112 L92 126" stroke="var(--warning)" stroke-width="3" stroke-dasharray="4 3"/>
-            <text x="137" y="138" text-anchor="middle" fill="var(--error)" font-size="12" font-weight="600">Avulsed IGHL + contrast extravasation</text>
-          </g>
-        </svg>`,
-      adhesive: `
-        <svg viewBox="0 0 600 160" class="w-full min-w-[460px] h-auto" aria-label="Normal capsule vs adhesive capsulitis schematic">
-          <g transform="translate(10,10)">
-            <rect width="275" height="140" rx="8" fill="var(--card)" stroke="var(--border)"/>
-            <text x="137" y="22" text-anchor="middle" fill="var(--success)" font-size="12" font-weight="700">Normal Capsule (&lt;3–4 mm)</text>
-            <path d="M90 66 Q137 110 184 66" fill="none" stroke="var(--primary)" stroke-width="3"/>
-            <text x="137" y="126" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">Thin, low-signal IGHL &amp; clear fat triangle</text>
-          </g>
-          <g transform="translate(310,10)">
-            <rect width="275" height="140" rx="8" fill="var(--card)" stroke="var(--border)"/>
-            <text x="137" y="22" text-anchor="middle" fill="var(--error)" font-size="12" font-weight="700">Adhesive Capsulitis (≥4 mm)</text>
-            <path d="M90 68 Q137 100 184 68" fill="none" stroke="var(--error)" stroke-width="11"/>
-            <text x="137" y="126" text-anchor="middle" fill="var(--error)" font-size="12" font-weight="600">Thickened, T2-edematous IGHL &amp; CHL</text>
-          </g>
-        </svg>`,
-      paralabral: `
-        <svg viewBox="0 0 600 165" class="w-full min-w-[460px] h-auto" aria-label="Posterior scapular nerve entrapment pathway">
-          <g transform="translate(10,10)">
-            <rect width="580" height="145" rx="10" fill="var(--card)" stroke="var(--border)"/>
-            <text x="290" y="22" text-anchor="middle" fill="var(--foreground)" font-size="13" font-weight="700">Suprascapular Nerve Entrapment Map (Posterior Scapula)</text>
-            <path d="M75 55 L490 55" stroke="var(--warning)" stroke-width="4"/>
-            <circle cx="165" cy="55" r="10" fill="var(--error)"/>
-            <text x="165" y="42" text-anchor="middle" fill="var(--error)" font-size="12" font-weight="700">1. Suprascapular Notch</text>
-            <text x="165" y="84" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">→ SS + IS denervation</text>
-            <circle cx="335" cy="55" r="10" fill="var(--error)"/>
-            <text x="335" y="42" text-anchor="middle" fill="var(--error)" font-size="12" font-weight="700">2. Spinoglenoid Notch</text>
-            <text x="335" y="84" text-anchor="middle" fill="var(--foreground)" font-size="12" font-weight="600">→ Isolated IS denervation</text>
-            <rect x="440" y="96" width="125" height="36" rx="6" fill="var(--secondary)" stroke="var(--border)"/>
-            <text x="502" y="119" text-anchor="middle" fill="var(--primary)" font-size="12" font-weight="600">Quad. Space → TM</text>
-            <text x="190" y="120" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">Paralabral cysts arise from SLAP / posterior labral tears — repair tear to prevent recurrence.</text>
-          </g>
-        </svg>`
-    };
-
-    // ==================== MULTIMODAL PATHOLOGY CARDS ====================
-    const PATHOLOGY = [
-      {
-        id: 'bankart', cat: 'instability',
-        title: 'Bankart & Bony Bankart Lesion',
-        badge: 'Instability & Labrum',
-        definition: 'Traumatic avulsion/detachment of the anteroinferior glenoid labroligamentous complex (3–6 o’clock) along with rupture of the anterior scapular periosteum, typically occurring during anteroinferior glenohumeral dislocation. A bony Bankart includes an avulsed osseous fragment of the anteroinferior glenoid rim.',
-        surgical: 'Quantify glenoid bone loss (% by best-fit circle on en-face sagittal/3D CT) and assess concomitant Hill-Sachs track status. Bone loss ≥13.5–20% often shifts management from arthroscopic soft-tissue Bankart repair to bony augmentation (e.g., Latarjet).',
-        pitfalls: 'Differentiate from Perthes (intact periosteum) and ALPSA (medially scarred rolled labrum), which carries a higher recurrence rate after routine arthroscopic repair.',
-        diagram: DIAGRAMS.bankart,
-        modalities: [
-          {
-            key: 'xray', label: 'X-ray',
-            src: 'assets/images/pathology/bankart_xray.jpg',
-            desc: 'Post-reduction AP radiograph demonstrates osseous Bankart / osteochondral loose bodies along the inferior glenoid rim alongside a concomitant posterolateral Hill-Sachs notch. Soft-tissue Bankart tears are occult on radiographs; add West Point or Grashey views to maximize rim fracture sensitivity.',
-            attr: 'Santiago et al., Quant Imaging Med Surg 2017 (PMC5594016, CC-BY-NC)',
-            pins: [
-              { n: 1, x: 69, y: 21, name: 'Concomitant Hill-Sachs Notch', pearl: 'Classic bipolar injury pattern following anterior dislocation.' },
-              { n: 2, x: 41, y: 75, name: 'Inferior Osseous Bankart / Loose Bodies', pearl: 'Always scrutinize the anteroinferior glenoid rim on West Point / Grashey views.' }
-            ]
-          },
-          {
-            key: 'ct', label: 'CT / 3D CT',
-            src: 'assets/images/pathology/bankart_ct.jpg',
-            desc: 'Gold standard for osseous Bankart characterization and glenoid bone loss quantification. Axial CT sharply delineates the displaced anterior glenoid rim fracture fragment, cortical step-off, and donor defect; 3D en-face CT reconstructions (Pico best-fit circle method) calculate exact % surface area loss.',
-            attr: 'Santiago et al., Quant Imaging Med Surg 2017 (PMC5594016, CC-BY-NC)',
-            pins: [
-              { n: 1, x: 86, y: 66, name: 'Anterior Osseous Bankart Fragment', pearl: 'Measure fragment width relative to intact glenoid diameter.' },
-              { n: 2, x: 71, y: 80, name: 'Glenoid Donor Defect', pearl: 'Loss >13.5–20% lowers soft-tissue repair success.' }
-            ]
-          },
-          {
-            key: 'mri', label: 'MRI / MRA',
-            src: 'assets/images/pathology/bankart_mri.jpg',
-            desc: 'Modality of choice for soft-tissue labroligamentous evaluation. Panel A (Axial GRE T2*) shows an attenuated, detached anteroinferior labrum. Panel B (Axial T1 FS MR arthrogram) shows intra-articular gadolinium cleanly undercutting the torn labral base and confirming periosteal disruption.',
-            attr: 'Jana et al., Indian J Radiol Imaging 2011 (PMC3137866, CC-BY-NC)',
-            pins: [
-              { n: 1, x: 36, y: 48, name: 'Torn Anteroinferior Labrum (GRE)', pearl: 'Blunted/detached labrum at 3–5 o’clock.' },
-              { n: 2, x: 22, y: 73, name: 'Intact Posterior Labrum', pearl: 'Sharp, dark normal triangle for comparison.' },
-              { n: 3, x: 82, y: 48, name: 'Bankart Detachment (MRA)', pearl: 'Gadolinium outlines full separation from glenoid rim.' }
-            ]
-          },
-          {
-            key: 'us', label: 'Ultrasound',
-            src: null,
-            desc: 'Limited role: high acoustic shadowing from the humerus and deep intra-articular location prevent reliable direct visualization of the anteroinferior labrum or quantification of glenoid bone loss. Ultrasound may detect joint effusion or dynamic anterior humeral head translation, but MRI/MRA and CT remain the diagnostic standards.'
-          }
-        ]
-      },
-      {
-        id: 'hillsachs', cat: 'instability',
-        title: 'True Hill-Sachs Impaction Lesion',
-        badge: 'Instability & Labrum',
-        definition: 'A compression (impaction) fracture along the posterolateral aspect of the humeral head caused when the softer humeral head strikes the hard cortical anteroinferior glenoid rim during an anterior glenohumeral dislocation.',
-        surgical: 'Report acute vs. chronic status (bone marrow edema indicates acute/recent dislocation) and measure the Hill-Sachs Interval (HSI = defect width + intact bone bridge to rotator cuff insertion) to classify On-Track vs. Off-Track engagement against the Glenoid Track (GT = 0.83D − d).',
-        pitfalls: 'Do NOT confuse a true Hill-Sachs lesion with normal posterolateral humeral neck flattening. Apply the Coracoid Level Rule: true Hill-Sachs lesions appear AT or ABOVE the level of the coracoid process tip on axial imaging; physiologic flattening sits below it, shows smooth intact cortex, and lacks marrow edema.',
-        diagram: DIAGRAMS.hillsachs,
-        modalities: [
-          {
-            key: 'xray', label: 'X-ray',
-            src: 'assets/images/pathology/hs_xray.jpg',
-            desc: 'Post-reduction AP radiograph clearly shows a wedge-shaped impaction notch along the superolateral/posterolateral humeral head (white arrow). Best visualized on AP internal rotation or Stryker notch views; Grashey and axillary views exclude concomitant glenoid rim fractures.',
-            attr: 'Herring et al., Can Assoc Radiol J 2020 (PMC7415664, CC-BY 4.0)',
-            pins: [
-              { n: 1, x: 47, y: 51, name: 'Hill-Sachs Impaction Notch', pearl: 'Flat- or wedge-shaped defect at posterolateral humeral head.' },
-              { n: 2, x: 36, y: 42, name: 'Acromial Undersurface', pearl: 'Superior anatomical reference confirming concentric reduction.' }
-            ]
-          },
-          {
-            key: 'ct', label: 'CT / 3D CT',
-            src: 'assets/images/pathology/hs_ct.jpg',
-            desc: 'Superior cortical detail for measuring defect depth, orientation, and exact Hill-Sachs interval (HSI) relative to the glenoid track. Look for loss of the normal circular humeral head contour on the three uppermost axial slices at or above the coracoid process.',
-            attr: 'Santiago et al., Quant Imaging Med Surg 2017 (PMC5594016, CC-BY-NC)',
-            pins: [
-              { n: 1, x: 18, y: 63, name: 'Posterolateral Cortical Impaction', pearl: 'Crisp bony step-off ideal for precise width/depth measurement.' },
-              { n: 2, x: 76, y: 36, name: 'Coracoid Process Level', pearl: 'Confirms slice is at/above coracoid tip (true Hill-Sachs).' }
-            ]
-          },
-          {
-            key: 'mri', label: 'MRI',
-            src: 'assets/images/pathology/hs_mri.jpg',
-            desc: 'Most sensitive modality for determining lesion chronicity: acute or recent impactions show hyperintense bone marrow edema on fat-suppressed T2/PD sequences (hypointense on T1), whereas chronic healed lesions lack marrow edema. Also evaluates associated labral/cuff tears.',
-            attr: 'Kadi et al., J Belg Soc Radiol 2017 (PMC6251069, CC-BY 4.0)',
-            pins: [
-              { n: 1, x: 84, y: 59, name: 'Hill-Sachs Defect + Marrow Edema', pearl: 'Edema confirms acute/subacute impaction.' },
-              { n: 2, x: 26, y: 28, name: 'Coracoid Process Tip', pearl: 'Slice-level rule: lesion lies at or above the coracoid tip.' }
-            ]
-          },
-          {
-            key: 'us', label: 'Ultrasound',
-            src: null,
-            desc: 'Secondary/adjunctive role: dynamic posterior/axillary ultrasound can demonstrate focal flattening or disruption of the normally smooth curved echogenic humeral head contour, especially during dynamic abduction-external rotation (ABER), though CT/MRI remains far superior for track calculation and labral staging.'
-          }
-        ]
-      },
-      {
-        id: 'rc_ft', cat: 'cuff',
-        title: 'Full-Thickness Supraspinatus Tear',
-        badge: 'Rotator Cuff',
-        definition: 'Complete discontinuity spanning 100% of the tendon thickness from the articular (undersurface) to the bursal surface, creating direct fluid communication between the glenohumeral joint and the subacromial-subdeltoid (SASD) bursa.',
-        surgical: 'Always report: (1) AP tear width (mm) on sagittal, (2) Medial-lateral retraction (mm & Patte stage I–III) on coronal, (3) Infraspinatus/SSC extension, (4) Delamination or flipped stump ("Fosbury flop"), and (5) Non-FS sagittal T1 Goutallier grade (≥3 predicts high retear risk).',
-        pitfalls: 'Chronic tears fill with intermediate-signal granulation/scar tissue that can mimic an intact tendon; verify footprint thickness and muscle belly retraction.',
-        diagram: DIAGRAMS.rc_ft,
-        modalities: [
-          {
-            key: 'xray', label: 'X-ray',
-            src: 'assets/images/pathology/rc_xray.jpg',
-            desc: 'Indirect osseous signs of chronic massive tear: superior migration of the humeral head with marked narrowing of the acromiohumeral interval (AHI < 5–7 mm, Hamada stage 2/3) and remodeling/sclerosis of the acromial undersurface ("acetabularization"). Acute tears typically show normal radiographs.',
-            attr: 'Ooi et al., J Clin Orthop Trauma 2021 (PMC8102769, CC-BY-NC)',
-            pins: [
-              { n: 1, x: 22, y: 13, name: 'Narrowed Acromiohumeral Interval', pearl: 'AHI < 7 mm strongly suggests chronic massive full-thickness cuff tear.' },
-              { n: 2, x: 17, y: 25, name: 'High-Riding Greater Tuberosity', pearl: 'Superior migration with early subacromial remodeling.' }
-            ]
-          },
-          {
-            key: 'us', label: 'Ultrasound',
-            src: 'assets/images/pathology/rc_us.jpg',
-            desc: 'High accuracy (sensitivity ~87–100%) for full-thickness supraspinatus tears in experienced hands. Key signs: well-defined anechoic/hypoechoic full-thickness defect replacing the normal fibrillar echotexture, loss of bursal convexity ("sagging" deltoid), cortical irregularity, and bare cartilage interface sign.',
-            attr: 'Ooi et al., J Clin Orthop Trauma 2021 (PMC8102769, CC-BY-NC)',
-            pins: [
-              { n: 1, x: 54, y: 56, name: 'Full-Thickness Anechoic/Hypoechoic Gap', pearl: 'Calipers measure retraction from greater tuberosity footprint.' },
-              { n: 2, x: 49, y: 54, name: 'Retracted Tendon Stump', pearl: 'Compare dynamic compressibility with intact surrounding fibers.' }
-            ]
-          },
-          {
-            key: 'mri', label: 'MRI',
-            src: 'assets/images/pathology/rc_mri.jpg',
-            desc: 'Gold standard for comprehensive pre-op staging. Oblique coronal PD FS/T2 FS reveals a full-thickness fluid-signal gap spanning articular to bursal surfaces, freely communicating with fluid in the SASD bursa.',
-            attr: 'Ashir et al., Pol J Radiol 2020 (PMC7509696, CC-BY-NC)',
-            pins: [
-              { n: 1, x: 44, y: 24, name: 'Full-Thickness Fluid Gap', pearl: 'Direct articular-to-bursal discontinuity.' },
-              { n: 2, x: 58, y: 19, name: 'Communicating SASD Bursal Fluid', pearl: 'Secondary sign supporting full-thickness tear.' },
-              { n: 3, x: 51, y: 29, name: 'Retracted Tendon Stump', pearl: 'Stage by Patte I–III relative to footprint and glenoid.' }
-            ]
-          },
-          {
-            key: 'ct', label: 'CT / CTA',
-            src: null,
-            desc: 'Reserved for patients with MRI contraindications (e.g., non-compatible implants) or pre-arthroplasty bone stock planning. Standard CT cannot directly visualize tendon tears, though CT arthrography detects full-thickness contrast leakage into the SASD bursa with high accuracy.'
-          }
-        ]
-      },
-      {
-        id: 'goutallier', cat: 'cuff',
-        title: 'Goutallier Fatty Infiltration (Grades 0–4)',
-        badge: 'Rotator Cuff',
-        definition: 'Semi-quantitative grading of irreversible fatty replacement within rotator cuff muscle bellies following chronic tendon tear or denervation. Originally defined on axial CT (Goutallier 1994), now standardly modified for non-fat-suppressed oblique sagittal T1 MRI on the scapular Y-view.',
-        surgical: 'Grade 2 → Grade 3 (≥50% fat replacement) is the key surgical inflection point: Grades 3–4 carry markedly higher structural retear rates after arthroscopic repair and may favor tendon transfer, superior capsular reconstruction, or reverse shoulder arthroplasty.',
-        pitfalls: 'NEVER grade fatty infiltration on fat-suppressed PD/T2 sequences — always use non-FS T1!',
-        diagram: DIAGRAMS.goutallier,
-        modalities: [
-          {
-            key: 'mri', label: 'MRI (T1 Y-View)',
-            src: 'assets/images/pathology/goutallier_mri.jpg',
-            desc: 'Oblique sagittal non-fat-suppressed T1 Y-view series showing all 5 Goutallier grades: Grade 0 (normal muscle, no fat), Grade 1 (faint fatty streaks), Grade 2 (less fat than muscle, <50%), Grade 3 (equal fat and muscle, ~50%), Grade 4 (more fat than muscle, >50%).',
-            attr: 'Yubran et al., Insights Imaging 2024 (PMC10899560, CC-BY 4.0)',
-            pins: [
-              { n: 1, x: 16, y: 18, name: 'Grade 0 — Normal Muscle', pearl: 'Zero fatty streaks.' },
-              { n: 2, x: 51, y: 18, name: 'Grade 1 — Few Streaks', pearl: 'Minimal linear T1 hyperintensity.' },
-              { n: 3, x: 82, y: 18, name: 'Grade 2 — <50% Fat', pearl: 'Generally repairable.' },
-              { n: 4, x: 35, y: 67, name: 'Grade 3 — ~50% Fat', pearl: 'Critical prognostic threshold!' },
-              { n: 5, x: 63, y: 63, name: 'Grade 4 — >50% Fat', pearl: 'Severe fatty atrophy; high retear risk.' }
-            ]
-          },
-          {
-            key: 'ct', label: 'CT',
-            src: null,
-            desc: 'Original modality for Goutallier grading (1994): low-attenuation fat (−50 to −100 HU) replaces normal muscle attenuation (+40 to +60 HU) on axial/sagittal reformats. Frequently used before reverse shoulder arthroplasty.'
-          },
-          {
-            key: 'us', label: 'Ultrasound',
-            src: null,
-            desc: 'Shows progressive muscle belly volume loss and increased echogenicity (reduced pennate architecture), though grading reproducibility is lower than sagittal T1 MRI.'
-          },
-          {
-            key: 'xray', label: 'X-ray',
-            src: null,
-            desc: 'Cannot directly assess intramuscular fatty infiltration. Indirectly suspected only when chronic massive atrophy causes severe superior humeral migration (Hamada ≥2).'
-          }
-        ]
-      },
-      {
-        id: 'ssc', cat: 'cuff',
-        title: 'Subscapularis Tear & Biceps Pulley Failure',
-        badge: 'Rotator Cuff · Pulley',
-        definition: 'Partial or full-thickness disruption of the subscapularis tendon insertion at the lesser tuberosity (typically progressing cranial-to-caudal, Lafosse I–V), intimately linked with tearing of the medial biceps pulley sling (SGHL/CHL) and medial subluxation/dislocation of the LHBT.',
-        surgical: 'Patients with MRI-detected SSC tears are ~6× more likely to have severe LHBT instability/pathology arthroscopically. State cranial partial vs. full-thickness complete involvement and exact LHBT position (in groove vs. perched vs. intra-articular).',
-        pitfalls: 'Cranial articular-sided tears are notoriously subtle ("hidden lesions"). Always scrutinize the lesser tuberosity and cranial SSC whenever the LHBT migrates medially or demonstrates tenosynovitis.',
-        diagram: DIAGRAMS.ssc,
-        modalities: [
-          {
-            key: 'us', label: 'Ultrasound',
-            src: 'assets/images/pathology/ssc_us.jpg',
-            desc: 'Dynamic external rotation ultrasound excels at revealing LHBT medial subluxation, pulley instability, and bicipital tenosynovitis. Transverse view shows echogenic LHBT encircled by anechoic sheath effusion; longitudinal Power Doppler confirms peritendinous hyperemia.',
-            attr: 'Ooi et al., J Clin Orthop Trauma 2021 (PMC8102769, CC-BY-NC)',
-            pins: [
-              { n: 1, x: 23, y: 35, name: 'LHBT (Transverse View)', pearl: 'Verify centered position inside bicipital groove on dynamic external rotation.' },
-              { n: 2, x: 26, y: 47, name: 'Tendon Sheath Effusion', pearl: 'Moderate fluid strongly correlates with biceps/pulley/SSC pathology.' },
-              { n: 3, x: 73, y: 29, name: 'Power Doppler Hyperemia', pearl: 'Active inflammatory biceps tenosynovitis.' }
-            ]
-          },
-          {
-            key: 'mri', label: 'MRI',
-            src: 'assets/images/pathology/ssc_mri.jpg',
-            desc: 'Axial PD/T2 FS MRI is the optimal plane for SSC continuity, medial retraction, lesser tuberosity cysts, and exact LHBT position (extra-articular groove vs. intra-articular dislocation). Pair with oblique sagittal slices to assess cranial fiber height.',
-            attr: 'Ahmad et al., Radiol Res Pract 2022 (PMC8767392, CC-BY 4.0)',
-            pins: [
-              { n: 1, x: 50, y: 30, name: 'Full-Thickness SSC Gap', pearl: 'Tendon discontinuity retracted medial to lesser tuberosity.' },
-              { n: 2, x: 65, y: 38, name: 'Pulley / LHBT Disruption Zone', pearl: 'Loss of medial wall permits medial biceps migration.' }
-            ]
-          },
-          {
-            key: 'xray', label: 'X-ray',
-            src: null,
-            desc: 'Normal in isolated soft-tissue SSC tears. Look on axillary radiographs for lesser tuberosity avulsion fracture or subcoracoid calcific tendinosis.'
-          },
-          {
-            key: 'ct', label: 'CT / CTA',
-            src: null,
-            desc: 'CT identifies acute bony lesser tuberosity avulsions; CT arthrography accurately outlines cranial articular-sided SSC delamination when MRI is contraindicated.'
-          }
-        ]
-      },
-      {
-        id: 'alpsa', cat: 'instability',
-        title: 'ALPSA Lesion (Bankart Variant)',
-        badge: 'Instability & Labrum',
-        definition: 'Anterior Labral Periosteal Sleeve Avulsion: the anteroinferior labrum tears off the glenoid rim and displaces MEDIALLY onto the anterior scapular neck while remaining tethered inside an intact scapular periosteal sleeve — often healing in a non-anatomic medialized position.',
-        surgical: 'Must be explicitly flagged pre-operatively! Chronically scarred ALPSA lesions require meticulous arthroscopic mobilization off the scapular neck before anatomic reattachment; unrecognized ALPSA is a major cause of failed anterior stabilization.',
-        pitfalls: 'At first glance the anteroinferior glenoid rim looks simply "absent" — trace medially along the scapular neck to spot the small dark rolled-up labral bump.',
-        diagram: DIAGRAMS.bankart,
-        modalities: [
-          {
-            key: 'mri', label: 'MRI / MRA',
-            src: 'assets/images/pathology/alpsa_mri.jpg',
-            desc: 'Direct MR arthrography is the gold standard: coronal (A, B) and axial (C) T1 FS MRA images show the medially displaced, rolled-up anteroinferior labral sleeve scarred against the scapular neck beneath intact periosteum.',
-            attr: 'Jana et al., Indian J Radiol Imaging 2011 (PMC3137866, CC-BY-NC)',
-            pins: [
-              { n: 1, x: 23, y: 81, name: 'Medialized Labral Sleeve (A)', pearl: 'Rests medial to glenoid articular margin.' },
-              { n: 2, x: 60, y: 80, name: 'Rolled-Up Labrum (B)', pearl: 'Chronic scarring in non-anatomic position.' },
-              { n: 3, x: 93, y: 66, name: 'Scapular Neck Shift (C)', pearl: 'Intact anterior periosteum tethers sleeve medially.' }
-            ]
-          },
-          {
-            key: 'ct', label: 'CT / CTA',
-            src: null,
-            desc: 'Standard CT is occult for soft-tissue ALPSA; CT arthrography (CTA) clearly depicts the medially displaced labrum and intact periosteal sleeve if MRI is contraindicated.'
-          },
-          {
-            key: 'xray', label: 'X-ray',
-            src: null,
-            desc: 'Normal for soft-tissue ALPSA itself. Obtain trauma views only to exclude associated Hill-Sachs impaction or bony glenoid fracture.'
-          },
-          {
-            key: 'us', label: 'Ultrasound',
-            src: null,
-            desc: 'No reliable diagnostic window for the deep anteroinferior glenoid neck and periosteal sleeve.'
-          }
-        ]
-      },
-      {
-        id: 'hagl', cat: 'instability',
-        title: 'HAGL Lesion (Humeral Avulsion of IGHL)',
-        badge: 'Instability & Labrum',
-        definition: 'Traumatic avulsion of the humeral neck attachment of the inferior glenohumeral ligament (IGHL), seen in ~7–9% of anterior shoulder dislocations. Converts the normally taut U-shaped axillary pouch into a lax, leaking J-shape.',
-        surgical: 'CRITICAL don’t-miss finding: isolated arthroscopic anterior Bankart repair fails to restore stability when a HAGL is present — surgeons require open or specialized portal repair of the humeral attachment.',
-        pitfalls: 'Easily overlooked if you only inspect the glenoid labrum. Check the humeral neck attachment of the IGHL on EVERY instability MRI!',
-        diagram: DIAGRAMS.hagl,
-        modalities: [
-          {
-            key: 'mri', label: 'MRI / MRA',
-            src: 'assets/images/pathology/hagl_mri.jpg',
-            desc: 'Coronal oblique T1 FS MR arthrogram shows classic loss of the normal U-shaped axillary pouch, replaced by a "J-sign" with free contrast extravasation tracking inferomedially along the humeral shaft.',
-            attr: 'Jana et al., Indian J Radiol Imaging 2011 (PMC3137866, CC-BY-NC)',
-            pins: [
-              { n: 1, x: 50, y: 65, name: 'Avulsed IGHL ("J-Sign")', pearl: 'Compare with normal U-shaped pouch on Coronal Slice 4 in Tab 1.' },
-              { n: 2, x: 64, y: 65, name: 'Contrast Extravasation', pearl: 'Intra-articular contrast escapes into adjacent soft tissues.' }
-            ]
-          },
-          {
-            key: 'xray', label: 'X-ray',
-            src: null,
-            desc: 'Usually negative unless associated with a bony avulsion flake at the medial humeral surgical neck (BHAGL).'
-          },
-          {
-            key: 'ct', label: 'CT / CTA',
-            src: null,
-            desc: 'Unenhanced CT detects bony HAGL (BHAGL) avulsion fragments; CT arthrography demonstrates the leaking J-shaped axillary pouch.'
-          },
-          {
-            key: 'us', label: 'Ultrasound',
-            src: null,
-            desc: 'Not suitable for evaluating the deep humeral neck attachment of the IGHL.'
-          }
-        ]
-      },
-      {
-        id: 'slap', cat: 'instability',
-        title: 'SLAP Tear (Snyder Types I–IV)',
-        badge: 'Instability & Labrum',
-        definition: 'Superior Labrum Anterior-to-Posterior tear involving the superior glenoid labrum (11–1 o’clock) centered at the long head of the biceps tendon anchor, classically caused by traction injuries or repetitive overhead throwing.',
-        surgical: 'Interpret cautiously in patients >40 yrs, where degenerative superior labral fraying is often asymptomatic. Distinguish carefully from a benign sublabral recess to avoid unnecessary surgical pinning (which causes stiffness).',
-        pitfalls: 'Compare directly with the Sublabral Recess in Tab 1: a benign recess is smooth, <2 mm, and curves MEDIALLY; a true Type II SLAP tear is irregular, >2 mm, and extends LATERALLY or posterior to the biceps anchor.',
-        diagram: DIAGRAMS.slap,
-        modalities: [
-          {
-            key: 'mri', label: 'MRI / MRA',
-            src: 'assets/images/pathology/slap_mri.jpg',
-            desc: 'Direct MR arthrography is the gold standard for SLAP lesions. Coronal oblique T1 FS MRA shows a fluid/contrast cleft undermining the superior labrum laterally/posteriorly beneath the biceps-labral anchor.',
-            attr: 'Ashir et al., Pol J Radiol 2020 (PMC7509696, CC-BY-NC)',
-            pins: [
-              { n: 1, x: 56, y: 22, name: 'SLAP Contrast Cleft', pearl: 'Laterally oriented cleft undermining the superior labrum (>2 mm).' },
-              { n: 2, x: 51, y: 28, name: 'Biceps-Labral Anchor', pearl: 'Check extension into anterior labrum (Type V) or LHBT (Type IV).' }
-            ]
-          },
-          {
-            key: 'ct', label: 'Snyder I–IV / CTA',
-            src: 'assets/images/pathology/slap_panel.jpg',
-            desc: 'Reference comparison panel linking schematic diagrams to cross-sectional arthrographic appearance for Snyder Types I (fraying), II (anchor detachment), III (bucket-handle, intact anchor), and IV (bucket-handle extending into LHBT). CT arthrography serves as an excellent MRI alternative.',
-            attr: 'Santiago et al., Quant Imaging Med Surg 2017 (PMC5594016, CC-BY-NC)',
-            pins: []
-          },
-          {
-            key: 'xray', label: 'X-ray',
-            src: null,
-            desc: 'Always normal for isolated SLAP tears; radiographs exclude concomitant AC joint arthrosis or calcific tendinosis.'
-          },
-          {
-            key: 'us', label: 'Ultrasound',
-            src: null,
-            desc: 'Cannot reliably visualize the superior labrum or biceps anchor beneath the acromial arch.'
-          }
-        ]
-      },
-      {
-        id: 'adhesive', cat: 'capsule',
-        title: 'Adhesive Capsulitis (Frozen Shoulder)',
-        badge: 'Capsule',
-        definition: 'Idiopathic or secondary synovial inflammation and progressive capsular fibrosis causing painful, global restriction of both active and passive glenohumeral motion — particularly external rotation and abduction.',
-        surgical: 'Diagnosis is fundamentally clinical; imaging excludes competing cuff/labral pathology and supports targeted image-guided hydrodilatation, intra-articular steroid injection, or arthroscopic capsular release.',
-        pitfalls: 'Trace pericapsular axillary pouch edema can appear transiently after acute dislocation or arthrogram distension — correlate with true loss of passive external rotation.',
-        diagram: DIAGRAMS.adhesive,
-        modalities: [
-          {
-            key: 'us', label: 'US (CHL)',
-            src: 'assets/images/pathology/ac_us_chl.jpg',
-            desc: 'High-resolution oblique anterior ultrasound demonstrates a thickened, hypoechoic coracohumeral ligament (CHL, white arrows; >2–3 mm) inside the rotator interval — strongly associated with loss of passive external rotation.',
-            attr: 'Pimenta et al., Mediterr J Rheumatol 2023 (PMC10201101, CC-BY-NC)',
-            pins: [
-              { n: 1, x: 47, y: 36, name: 'Thickened Hypoechoic CHL', pearl: 'Classic early/freezing sonographic marker of external rotation limitation.' }
-            ]
-          },
-          {
-            key: 'us_ap', label: 'US (Axillary Pouch)',
-            src: 'assets/images/pathology/ac_us_ap.jpg',
-            desc: 'Coronal axillary ultrasound with caliper measurement shows a markedly thickened inferior glenohumeral capsule / axillary pouch measuring 6.8 mm (normal <3.5–4 mm), correlating with abduction restriction. Compare directly against the contralateral normal side.',
-            attr: 'Khayyat et al., J Ultrasound 2022 (PMC10247624, CC-BY 4.0)',
-            pins: [
-              { n: 1, x: 34, y: 60, name: 'Thickened Axillary Pouch (6.8 mm)', pearl: 'Significantly exceeds the ≥4 mm diagnostic threshold.' },
-              { n: 2, x: 44, y: 79, name: 'Humeral Head / Surgical Neck', pearl: 'Reference bony landmark for caliper placement.' }
-            ]
-          },
-          {
-            key: 'mri', label: 'MRI',
-            src: 'assets/images/pathology/ac_mri.jpg',
-            desc: 'Coronal oblique T2 FS MRI shows classic thickening (≥4 mm) and bright pericapsular edema of the inferior glenohumeral ligament / axillary recess with an intact rotator cuff and labrum. Also check sagittal T1 for obliteration of the subcoracoid fat triangle.',
-            attr: 'Ashir et al., Pol J Radiol 2020 (PMC7509696, CC-BY-NC)',
-            pins: [
-              { n: 1, x: 52, y: 76, name: 'Thickened Edematous IGHL', pearl: 'Axillary pouch capsule ≥4 mm with hyperintense pericapsular edema.' },
-              { n: 2, x: 52, y: 26, name: 'Intact Superior Labrum / Cuff', pearl: 'Rules out secondary mechanical pathology.' }
-            ]
-          },
-          {
-            key: 'xray', label: 'X-ray',
-            src: null,
-            desc: 'Normal in primary adhesive capsulitis — obtained chiefly to exclude glenohumeral osteoarthritis, locked dislocation, or calcific tendinitis.'
-          },
-          {
-            key: 'ct', label: 'CT',
-            src: null,
-            desc: 'Not indicated for primary adhesive capsulitis diagnosis.'
-          }
-        ]
-      },
-      {
-        id: 'paralabral', cat: 'nerve',
-        title: 'Spinoglenoid Notch Paralabral Cyst',
-        badge: 'Nerve & Cysts',
-        definition: 'Multiloculated ganglion cyst extruding through a one-way valve mechanism from an adjacent labral tear (usually posterosuperior/SLAP) into the spinoglenoid notch, where it can compress the distal suprascapular nerve.',
-        surgical: 'Always inspect BOTH infraspinatus and supraspinatus bellies for denervation edema (acute/subacute) or fatty atrophy (chronic)! Compression at the spinoglenoid notch spares supraspinatus and causes isolated INFRASPINATUS weakness. Surgical treatment must repair the underlying labral tear or the cyst recurs.',
-        pitfalls: 'Do NOT confuse engorged spinoglenoid notch veins (linear, serpentine, flow voids) with a paralabral ganglion cyst.',
-        diagram: DIAGRAMS.paralabral,
-        modalities: [
-          {
-            key: 'mri', label: 'MRI',
-            src: 'assets/images/pathology/cyst_mri.jpg',
-            desc: 'Gold standard for both cyst mapping and labral tear detection. Dual axial (A) and sagittal oblique (B) T2 FS images show a well-defined, lobulated, markedly T2-hyperintense cyst arising directly from a posterosuperior labral tear (arrow) and extending through the spinoglenoid notch.',
-            attr: 'Ashir et al., Pol J Radiol 2020 (PMC7509696, CC-BY-NC)',
-            pins: [
-              { n: 1, x: 22, y: 54, name: 'Posterosuperior Labral Tear (A)', pearl: 'Underlying source of fluid extravasation — must be repaired.' },
-              { n: 2, x: 27, y: 58, name: 'Multiloculated Paralabral Cyst (A)', pearl: 'Classic bright T2 fluid signal with thin internal septations.' },
-              { n: 3, x: 81, y: 49, name: 'Spinoglenoid Notch Extension (B)', pearl: 'Compresses distal suprascapular nerve → isolated infraspinatus denervation.' }
-            ]
-          },
-          {
-            key: 'us', label: 'Ultrasound',
-            src: null,
-            desc: 'Useful for posterior spinoglenoid notch cyst detection (well-circumscribed anechoic/hypoechoic compressible-free mass medial to posterior labrum) and guiding therapeutic aspiration — though MRI is required to confirm the causal labral tear and muscle denervation edema.'
-          },
-          {
-            key: 'ct', label: 'CT',
-            src: null,
-            desc: 'Low soft-tissue contrast limits detection of small paralabral cysts; large chronic cysts may rarely produce smooth pressure scalloping on the posterior glenoid neck.'
-          },
-          {
-            key: 'xray', label: 'X-ray',
-            src: null,
-            desc: 'Normal; cannot visualize paralabral cysts or denervation edema.'
-          }
-        ]
+    (function () {
+      const KEY = 'atlas-theme';
+      const btn = document.getElementById('themeToggle');
+      function applyTheme(mode) {
+        const isLight = mode === 'light';
+        document.documentElement.classList.toggle('light', isLight);
+        btn.textContent = isLight ? 'Dark Mode' : 'Light Mode';
       }
-    ];
-
-    const CASES = [
-      { id: 'case1', src: 'assets/images/variants/var_buford.jpg', isPath: false,
-        title: 'Case 1 · 24yo Overhead Athlete, Routine MRA',
-        stem: 'MRI performed for vague anterior pain. On axial PD/MRA, a thick dark band sits anterior to the glenoid margin with no anterosuperior labral triangle. Best next step?',
-        options: [
-          'Diagnose a displaced anterosuperior labral bucket-handle tear and recommend suture anchor repair.',
-          'Trace the band craniocaudally — cord-like MGHL with absent anterosuperior labrum (Buford complex); do NOT repair.',
-          'Call a sublabral foramen communicating with the subscapularis recess.',
-          'Diagnose a classic Bankart lesion with periosteal stripping.'
-        ],
-        correct: 1,
-        explanation: 'Classic Buford complex (1.5–2% prevalence): congenital absence of the 1–3 o’clock labrum paired with a thickened cord-like MGHL. Surgically tacking this ligament to the glenoid severely restricts external rotation.',
-        pearl: 'Dictation pearl: "Absent anterosuperior labrum (1–3 o’clock) with thickened cord-like MGHL consistent with a Buford complex — normal anatomic variant."',
-        pins: VARIANTS[2].pins },
-      { id: 'case2', src: 'assets/images/pathology/rc_mri.jpg', isPath: true,
-        title: 'Case 2 · 50yo Male, Superior Pain & Weakness',
-        stem: 'Coronal oblique PD FS MRI shows fluid occupying the footprint gap. Which additional MRI parameter most strongly predicts surgical retear risk?',
-        options: [
-          'Bigliani acromion Type I vs. Type II shape.',
-          'Presence of trace subcoracoid bursal fluid.',
-          'Goutallier fatty infiltration grade (≥3) on non-FS oblique sagittal T1 Y-view.',
-          'Signal intensity on short-TE PD sequences.'
-        ],
-        correct: 2,
-        explanation: 'Goutallier fatty infiltration (Grade 3–4, ≥50% fat on non-FS sagittal T1 Y-view) is the strongest irreversible muscle quality predictor of structural retear after cuff repair.',
-        pearl: 'Dictation pearl: Always report AP width, Patte stage, tendon delamination, and sagittal T1 Goutallier grade.',
-        pins: PATHOLOGY[2].modalities[2].pins },
-      { id: 'case3', src: 'assets/images/pathology/bankart_ct.jpg', isPath: true,
-        title: 'Case 3 · 28yo Male, Recurrent Anterior Dislocation (CT)',
-        stem: 'Axial CT reveals an anterior osseous Bankart fragment. Which measurement determines whether soft-tissue Bankart repair alone carries high failure risk?',
-        options: [
-          'Subscapularis footprint thickness in millimeters.',
-          'Percentage glenoid bone loss (best-fit circle) & On-Track vs. Off-Track Hill-Sachs status.',
-          'Acromial lateral downsloping angle.',
-          'Coracohumeral ligament thickness.'
-        ],
-        correct: 1,
-        explanation: 'Glenoid bone loss ≥13.5–20% or an Off-Track Hill-Sachs lesion (HSI > GT) shifts surgical decision-making toward bony augmentation (Latarjet) or remplissage.',
-        pearl: 'Dictation pearl: Always report % glenoid bone loss and On-Track vs. Off-Track status on anterior instability CT/MRI.',
-        pins: PATHOLOGY[0].modalities[1].pins },
-      { id: 'case4', src: 'assets/images/pathology/hagl_mri.jpg', isPath: true,
-        title: 'Case 4 · 27yo Pitcher, Post-Dislocation Instability',
-        stem: 'Coronal oblique T1 FS MRA shows loss of the normal U-shaped axillary pouch, replaced by a "J-sign" with inferomedial contrast leakage. Diagnosis?',
-        options: [
-          'ALPSA (anterior labral periosteal sleeve avulsion).',
-          'GLAD (glenolabral articular disruption).',
-          'HAGL (humeral avulsion of the glenohumeral ligament).',
-          'Normal prominent synovial fold of the axillary recess.'
-        ],
-        correct: 2,
-        explanation: 'Humeral avulsion of the IGHL converts the normal U-shaped pouch into a J-shape with contrast extravasation. Standard isolated Bankart repair fails without addressing the HAGL.',
-        pearl: 'Dictation pearl: "Humeral avulsion of the inferior glenohumeral ligament (HAGL) with J-sign and contrast extravasation."',
-        pins: PATHOLOGY[6].modalities[0].pins },
-      { id: 'case5', src: 'assets/images/pathology/ac_us_ap.jpg', isPath: true,
-        title: 'Case 5 · 54yo Female, Loss of External Rotation (US)',
-        stem: 'Coronal axillary ultrasound shows caliper measurement of 6.8 mm at the inferior capsule/axillary pouch. Which threshold supports adhesive capsulitis?',
-        options: [
-          'Axillary pouch / IGHL capsular thickness ≥4 mm (compared to contralateral side).',
-          'Acromiohumeral interval >9 mm.',
-          'Sublabral recess width <2 mm.',
-          'Glenoid retroversion of 5°.'
-        ],
-        correct: 0,
-        explanation: 'Axillary pouch thickening ≥4 mm (plus CHL thickening ≥2–3 mm) is a well-validated sonographic and MRI criterion for adhesive capsulitis in the appropriate clinical setting.',
-        pearl: 'Dictation pearl: "Thickened axillary pouch capsule measuring 6.8 mm (>4 mm threshold), consistent with adhesive capsulitis."',
-        pins: PATHOLOGY[8].modalities[1].pins },
-      { id: 'case6', src: 'assets/images/pathology/cyst_mri.jpg', isPath: true,
-        title: 'Case 6 · 30yo Volleyball Player, External Rotation Weakness',
-        stem: 'Dual axial/sagittal T2 FS MRI shows a lobulated hyperintense lesion extending through the spinoglenoid notch. Expected muscle denervation pattern?',
-        options: [
-          'Supraspinatus only.',
-          'Both supraspinatus and infraspinatus equally.',
-          'Infraspinatus only (distal suprascapular nerve compression).',
-          'Teres minor and deltoid (quadrilateral space).'
-        ],
-        correct: 2,
-        explanation: 'Spinoglenoid notch compression occurs distal to the supraspinatus motor branch, producing isolated infraspinatus denervation edema or fatty atrophy.',
-        pearl: 'Dictation pearl: "Paralabral ganglion cyst in spinoglenoid notch secondary to posterosuperior labral tear; assess infraspinatus for denervation."',
-        pins: PATHOLOGY[9].modalities[0].pins }
-    ];
-
-    const RESOURCES = [
-      { cat: 'Radiology Assistant', title: 'Shoulder Anatomy & Variants on MRI', author: 'Smithuis & van der Woude', url: 'https://radiologyassistant.nl/musculoskeletal/shoulder/mri-anatomy', desc: 'Classic visual walkthrough of normal planes, labral variants, and glenohumeral ligaments with annotated diagrams.' },
-      { cat: 'Radiology Assistant', title: 'Shoulder Instability — MRI', author: 'The Radiology Assistant', url: 'https://radiologyassistant.nl/musculoskeletal/shoulder/instability', desc: 'Bankart, Perthes, ALPSA, GLAD, HAGL, and Hill-Sachs comparison charts.' },
-      { cat: 'Radiology Assistant', title: 'Shoulder Rotator Cuff Injury', author: 'The Radiology Assistant', url: 'https://radiologyassistant.nl/musculoskeletal/shoulder/rotator-cuff-injury', desc: 'Updated guide covering partial vs. full-thickness tears, Goutallier, delamination, and reporting tips.' },
-      { cat: 'Radsource', title: 'Superior Labrum: Normal Variants vs. SLAP', author: 'Radsource MRI Web Clinic (2023)', url: 'https://radsource.us/slap_lesions/', desc: 'Case-based clinic tackling sublabral recess, foramen, Buford, and true SLAP criteria.' },
-      { cat: 'Radsource', title: 'Off-Track Shoulder Lesions', author: 'Radsource MRI Web Clinic (2021)', url: 'https://radsource.us/off-track-shoulder-lesions/', desc: 'Step-by-step glenoid track, bone loss, and Hill-Sachs interval measurement.' },
-      { cat: 'Radsource', title: 'Subscapularis Tendon Tear', author: 'Radsource MRI Web Clinic (2025)', url: 'https://radsource.us/subscapularis-tendon-tear/', desc: 'Subtle articular-sided SSC tears and biceps pulley failure.' },
-      { cat: 'Radsource', title: 'Rotator Cuff Pitfalls', author: 'Radsource MRI Web Clinic', url: 'https://radsource.us/rotator-cuff-pitfalls/', desc: 'Magic angle, rotator cable, footprint interdigitation, and post-op mimics.' },
-      { cat: 'Radsource', title: 'Adhesive Capsulitis of the Shoulder', author: 'Radsource MRI Web Clinic (2020)', url: 'https://radsource.us/adhesive-capsulitis-shoulder/', desc: 'Early vs. chronic MRI features of CHL, rotator interval, and axillary pouch.' },
-      { cat: 'Radsource', title: 'Shoulder Cysts & Neuropathy', author: 'Radsource MRI Web Clinic (2022)', url: 'https://radsource.us/shoulder-cysts/', desc: 'Paralabral cysts, intraosseous cysts, and nerve entrapment syndromes.' },
-      { cat: 'PMC Review', title: 'Imaging of Shoulder Instability (PMC5594016)', author: 'Santiago et al., QIMS 2017', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC5594016/', desc: 'Multimodal X-ray, CT/Pico 3D, and MRA review of instability & SLAP lesions.' },
-      { cat: 'PMC Review', title: 'Mimickers of Hill-Sachs Lesions (PMC7415664)', author: 'Herring et al., CARJ 2020', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC7415664/', desc: 'X-ray, CT, and MRI differentiation of Hill-Sachs fractures from normal flattening & erosions.' },
-      { cat: 'PMC Review', title: 'Rotator Cuff Assessment on Imaging (PMC8102769)', author: 'Ooi et al., J Clin Orthop Trauma 2021', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC8102769/', desc: 'Complete multimodal review: X-ray, Ultrasound, and MRI of rotator cuff disease.' },
-      { cat: 'PMC Review', title: 'Shoulder Anatomy & Normal Variants (PMC6251069)', author: 'Kadi et al., J Belg Soc Radiol 2017', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC6251069/', desc: 'ESSR MRI/MRA protocol tables, bare area, Assaki, ligaments, and labral variants.' },
-      { cat: 'PMC Review', title: 'Rotator Cuff Tear Patterns & Surgical Relevance (PMC10899560)', author: 'Yubran et al., Insights Imaging 2024', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC10899560/', desc: 'Crescent/U/L patterns, delamination, Fosbury flop, and Goutallier 0–4.' },
-      { cat: 'PMC Review', title: 'Adhesive Capsulitis Ultrasound Review (PMC10247624)', author: 'Khayyat et al., J Ultrasound 2022', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC10247624/', desc: 'Practical caliper techniques for CHL and axillary pouch thickness on ultrasound.' }
-    ];
-
-    // ==================== STATE ====================
-    let globalLabels = true;
-    let stackPlane = 'axial';
-    let stackIdx = 0;
-    let stackShowLabels = true;
-    let selectedClock = '11-1';
-    let currentPathCat = 'all';
-    let activeModality = {}; // pathologyId -> modality key
-    let cardPinState = {};   // scope -> boolean override
-    let checkedSet = new Set();
-    let quizAnswers = {};
-
-    // Lightbox state
-    let lbCurrent = { src: '', title: '', sub: '', footer: '', pins: [], isPath: false, showPins: true, zoom: 1, invert: false };
-
-    // ==================== THEME ====================
-    function applyTheme(theme) {
-      const isLight = theme === 'light';
-      document.documentElement.classList.toggle('light', isLight);
-      document.getElementById('themeIcon').textContent = isLight ? '🌙' : '☀️';
-      document.getElementById('themeText').textContent = isLight ? 'Dark' : 'Light';
-    }
-    function toggleTheme() {
-      const next = document.documentElement.classList.contains('light') ? 'dark' : 'light';
-      applyTheme(next);
-      try { localStorage.setItem('atlas-theme', next); } catch (e) {}
-    }
-    (function initTheme() {
-      let saved = 'dark';
-      try { saved = localStorage.getItem('atlas-theme') || 'dark'; } catch (e) {}
-      applyTheme(saved);
+      applyTheme(localStorage.getItem(KEY) || 'dark');
+      btn.addEventListener('click', () => {
+        const next = document.documentElement.classList.contains('light') ? 'dark' : 'light';
+        localStorage.setItem(KEY, next);
+        applyTheme(next);
+      });
     })();
-
-    // ==================== NAVIGATION & GLOBAL LABELS ====================
-    function switchTab(tabId) {
-      document.querySelectorAll('.tab-panel').forEach(el => el.classList.add('hidden'));
-      document.getElementById('tab-' + tabId).classList.remove('hidden');
-      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabId));
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-    function toggleGlobalLabels() {
-      globalLabels = !globalLabels;
-      stackShowLabels = globalLabels;
-      cardPinState = {};
-      document.getElementById('globalLabelsText').textContent = globalLabels ? 'Labels: ON' : 'Labels: OFF';
-      document.getElementById('globalLabelsDot').className = 'w-2 h-2 rounded-full ' + (globalLabels ? 'bg-[var(--success)]' : 'bg-[var(--muted-foreground)]');
-      renderStack();
-      renderVariants();
-      renderPathology(currentPathCat);
-    }
-
-    function renderPinsHTML(scopeId, pins, show, isPath) {
-      if (!show || !pins || !pins.length) return '';
-      return pins.map(p => `
-        <button type="button" class="pin-btn ${isPath ? 'path-pin' : ''}"
-          style="left:${p.x}%; top:${p.y}%;"
-          data-scope="${scopeId}" data-pin="${p.n}"
-          onclick="event.stopPropagation(); focusPin('${scopeId}', ${p.n})"
-          title="${p.name}" aria-label="Pin ${p.n}: ${p.name}">${p.n}</button>
-      `).join('');
-    }
-    function focusPin(scope, n) {
-      document.querySelectorAll(`.pin-btn[data-scope="${scope}"]`).forEach(el => el.classList.toggle('active', Number(el.dataset.pin) === n));
-      document.querySelectorAll(`.lm-item[data-scope="${scope}"]`).forEach(el => {
-        const hit = Number(el.dataset.pin) === n;
-        el.classList.toggle('border-[var(--primary)]', hit);
-        el.classList.toggle('bg-[var(--secondary)]', hit);
-      });
-    }
-
-    // ==================== LIGHTBOX ====================
-    function openLightbox(cfg) {
-      lbCurrent = { ...cfg, showPins: cfg.showPins !== undefined ? cfg.showPins : globalLabels, zoom: 1, invert: false };
-      document.getElementById('lbTitle').textContent = lbCurrent.title;
-      document.getElementById('lbSub').textContent = lbCurrent.sub || '';
-      document.getElementById('lbImg').src = lbCurrent.src;
-      document.getElementById('lbBright').value = 100;
-      document.getElementById('lbContrast').value = 100;
-      document.getElementById('lbFooter').innerHTML = lbCurrent.footer || '';
-      updateLbUI();
-      document.getElementById('lightbox').classList.add('open');
-      document.body.style.overflow = 'hidden';
-    }
-    function closeLightbox() {
-      document.getElementById('lightbox').classList.remove('open');
-      document.body.style.overflow = '';
-    }
-    function updateLbFilter() {
-      const b = document.getElementById('lbBright').value;
-      const c = document.getElementById('lbContrast').value;
-      const inv = lbCurrent.invert ? ' invert(1)' : '';
-      document.getElementById('lbImg').style.filter = `brightness(${b}%) contrast(${c}%)${inv}`;
-    }
-    function toggleLbInvert() { lbCurrent.invert = !lbCurrent.invert; updateLbFilter(); }
-    function setLbZoom(z) {
-      lbCurrent.zoom = z;
-      document.getElementById('lightboxStage').style.width = z === 1 ? 'min(92vw, 760px)' : `${Math.round(z * 760)}px`;
-    }
-    function toggleLbPins() { lbCurrent.showPins = !lbCurrent.showPins; updateLbUI(); }
-    function resetLb() {
-      document.getElementById('lbBright').value = 100;
-      document.getElementById('lbContrast').value = 100;
-      lbCurrent.invert = false;
-      setLbZoom(1);
-      updateLbFilter();
-    }
-    function updateLbUI() {
-      document.getElementById('lbPinLayer').innerHTML = renderPinsHTML('lb', lbCurrent.pins, lbCurrent.showPins, lbCurrent.isPath);
-      document.getElementById('lbPinsBtn').textContent = lbCurrent.showPins ? 'Labels: ON' : 'Labels: OFF';
-      updateLbFilter();
-    }
-    document.addEventListener('keydown', e => {
-      if (e.key === 'Escape') closeLightbox();
-      const vp = document.getElementById('dicomViewport');
-      if (document.activeElement === vp && !document.getElementById('tab-anatomy').classList.contains('hidden')) {
-        if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); stepSlice(1); }
-        if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); stepSlice(-1); }
-      }
-    });
-
-    // ==================== TAB 1: DICOM-LIKE SCROLLABLE STACKS ====================
-    function selectStack(plane) {
-      stackPlane = plane;
-      stackIdx = 0;
-      document.querySelectorAll('.stack-btn').forEach(b => {
-        const active = b.dataset.stack === plane;
-        b.className = active
-          ? 'stack-btn px-3 py-1.5 rounded-lg text-xs font-semibold border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer'
-          : 'stack-btn px-3 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)] bg-[var(--secondary)] text-[var(--foreground)] cursor-pointer';
-      });
-      renderStack();
-    }
-    function goSlice(i) {
-      const arr = STACKS[stackPlane];
-      stackIdx = Math.max(0, Math.min(arr.length - 1, i));
-      renderStack();
-    }
-    function stepSlice(delta) { goSlice(stackIdx + delta); }
-    function toggleStackLabels() { stackShowLabels = !stackShowLabels; renderStack(); }
-    function applyDicomWL() {
-      const b = document.getElementById('dicomBright').value;
-      const c = document.getElementById('dicomContrast').value;
-      document.getElementById('dicomImg').style.filter = `brightness(${b}%) contrast(${c}%)`;
-    }
-    function resetDicomWL() {
-      document.getElementById('dicomBright').value = 100;
-      document.getElementById('dicomContrast').value = 100;
-      applyDicomWL();
-    }
-    function openDicomLightbox() {
-      const s = STACKS[stackPlane][stackIdx];
-      openLightbox({
-        src: s.src, title: s.title, sub: `${s.seq} · ${s.level}`,
-        footer: `<strong>Level Summary:</strong> ${s.desc}<br/><span style="opacity:0.75">Source: ${s.attr}</span>`,
-        pins: s.pins, isPath: false, showPins: stackShowLabels
-      });
-    }
-    function renderStack() {
-      const arr = STACKS[stackPlane];
-      const s = arr[stackIdx];
-      const slider = document.getElementById('sliceSlider');
-      slider.max = arr.length - 1;
-      slider.value = stackIdx;
-      document.getElementById('dicomImg').src = s.src;
-      document.getElementById('hudTopLeft').textContent = `${stackPlane.toUpperCase()} · ${s.seq}`;
-      document.getElementById('hudTopRight').textContent = `SLICE ${stackIdx + 1} / ${arr.length}`;
-      document.getElementById('hudLevel').textContent = s.level;
-      document.getElementById('dicomPinLayer').innerHTML = renderPinsHTML('dicom', s.pins, stackShowLabels, false);
-      document.getElementById('stackLabelToggle').textContent = stackShowLabels ? 'Hide Labels' : 'Show Labels';
-      document.getElementById('dicomAttr').textContent = `Source: ${s.attr}`;
-      document.getElementById('sliceBadge').textContent = s.level;
-      document.getElementById('sliceSeq').textContent = s.seq;
-      document.getElementById('sliceTitle').textContent = s.title;
-      document.getElementById('sliceDesc').textContent = s.desc;
-      document.getElementById('sliceLandmarks').innerHTML = s.pins.map(pin => `
-        <li class="lm-item p-2.5 rounded-lg border border-[var(--border)] hover:bg-[var(--secondary)]/60 cursor-pointer text-xs"
-            data-scope="dicom" data-pin="${pin.n}" onclick="focusPin('dicom', ${pin.n})">
-          <div class="flex items-start gap-2">
-            <span class="shrink-0 w-5 h-5 rounded-full bg-[var(--primary)] text-[var(--primary-foreground)] font-bold flex items-center justify-center text-xs">${pin.n}</span>
-            <div class="min-w-0">
-              <div class="font-semibold">${pin.name}</div>
-              <div class="text-[var(--muted-foreground)] mt-0.5 leading-snug">${pin.pearl}</div>
-            </div>
-          </div>
-        </li>
-      `).join('');
-      applyDicomWL();
-    }
-    // Mouse wheel scroll over DICOM viewport
-    document.getElementById('dicomViewport').addEventListener('wheel', e => {
-      e.preventDefault();
-      if (Math.abs(e.deltaY) < 4) return;
-      stepSlice(e.deltaY > 0 ? 1 : -1);
-    }, { passive: false });
-
-    // ==================== TAB 1: CLOCK & VARIANTS ====================
-    function polarToXY(cx, cy, r, deg) {
-      const rad = (deg - 90) * Math.PI / 180;
-      return [cx + r * Math.cos(rad), cy + r * Math.sin(rad)];
-    }
-    function arcPath(cx, cy, rO, rI, sD, eD) {
-      const [x1, y1] = polarToXY(cx, cy, rO, sD), [x2, y2] = polarToXY(cx, cy, rO, eD);
-      const [x3, y3] = polarToXY(cx, cy, rI, eD), [x4, y4] = polarToXY(cx, cy, rI, sD);
-      return `M ${x1} ${y1} A ${rO} ${rO} 0 ${eD - sD > 180 ? 1 : 0} 1 ${x2} ${y2} L ${x3} ${y3} A ${rI} ${rI} 0 ${eD - sD > 180 ? 1 : 0} 0 ${x4} ${y4} Z`;
-    }
-    function renderClock() {
-      document.getElementById('clockSectors').innerHTML = CLOCK_ZONES.map(z => {
-        const [tx, ty] = polarToXY(150, 154, 87, (z.startDeg + z.endDeg) / 2);
-        const active = z.id === selectedClock;
-        return `<g class="clock-sector ${active ? 'active' : ''}" onclick="selectedClock='${z.id}'; renderClock();">
-          <path d="${arcPath(150, 154, 102, 72, z.startDeg, z.endDeg)}" fill="${z.color}" fill-opacity="${active ? '0.92' : '0.45'}" stroke="${active ? 'var(--foreground)' : 'var(--background)'}" stroke-width="${active ? '2.5' : '2'}" />
-          <text x="${tx}" y="${ty + 4}" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="700">${z.label}</text>
-        </g>`;
-      }).join('');
-      const cz = CLOCK_ZONES.find(z => z.id === selectedClock);
-      document.getElementById('clockDetail').innerHTML = `
-        <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full shrink-0" style="background:${cz.color}"></span><h3 class="text-sm font-bold">${cz.title}</h3></div>
-        <div><strong>Normal Anatomy:</strong> <span class="text-[var(--muted-foreground)]">${cz.normal}</span></div>
-        <div><strong class="text-[var(--success)]">Variants / Pitfalls:</strong> <span class="text-[var(--muted-foreground)]">${cz.variants}</span></div>
-        <div><strong class="text-[var(--error)]">Classic Pathology:</strong> <span class="text-[var(--muted-foreground)]">${cz.pathology}</span></div>`;
-    }
-    function openVariantLightbox(idx) {
-      const v = VARIANTS[idx];
-      const show = cardPinState['var_' + idx] !== undefined ? cardPinState['var_' + idx] : globalLabels;
-      openLightbox({ src: v.src, title: v.title, sub: v.mimic, footer: `${v.key}<br/><span style="opacity:0.75">Source: ${v.attr}</span>`, pins: v.pins, isPath: false, showPins: show });
-    }
-    function toggleVariantPin(idx) {
-      const k = 'var_' + idx;
-      cardPinState[k] = !(cardPinState[k] !== undefined ? cardPinState[k] : globalLabels);
-      renderVariants();
-    }
-    function renderVariants() {
-      document.getElementById('variantsGrid').innerHTML = VARIANTS.map((v, idx) => {
-        const show = cardPinState['var_' + idx] !== undefined ? cardPinState['var_' + idx] : globalLabels;
-        const sc = 'var_' + idx;
-        return `<article class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3 flex flex-col">
-          <div class="flex items-start justify-between gap-2">
-            <div><h3 class="text-sm font-bold">${v.title}</h3><span class="inline-block mt-1 px-2 py-0.5 rounded-full text-xs font-medium bg-[var(--warning)]/15 text-[var(--warning)] border border-[var(--warning)]/30">${v.mimic}</span></div>
-            <button onclick="toggleVariantPin(${idx})" class="shrink-0 px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--secondary)] text-[var(--foreground)] text-xs font-medium cursor-pointer">${show ? 'Hide' : 'Labels'}</button>
-          </div>
-          <div class="pacs-frame max-w-[460px] w-full mx-auto cursor-zoom-in" onclick="openVariantLightbox(${idx})">
-            <img src="${v.src}" alt="${v.title}" loading="lazy" />
-            <div class="pin-layer">${renderPinsHTML(sc, v.pins, show, false)}</div>
-            <button type="button" onclick="event.stopPropagation(); openVariantLightbox(${idx})" class="zoom-badge">🔍 Zoom</button>
-          </div>
-          <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">${v.key}</p>
-          <ul class="space-y-1">${v.pins.map(p => `<li class="lm-item text-xs p-2 rounded border border-[var(--border)]/70 cursor-pointer hover:bg-[var(--secondary)]/60" data-scope="${sc}" data-pin="${p.n}" onclick="focusPin('${sc}', ${p.n})"><strong class="text-[var(--primary)]">#${p.n} ${p.name}:</strong> <span class="text-[var(--muted-foreground)]">${p.pearl}</span></li>`).join('')}</ul>
-          <div class="text-xs text-[var(--muted-foreground)] mt-auto pt-1 border-t border-[var(--border)]/50">Source: ${v.attr}</div>
-        </article>`;
-      }).join('');
-    }
-
-    // ==================== TAB 2: CHECKLIST ====================
-    function renderChecklist() {
-      document.getElementById('checklistItems').innerHTML = CHECKLIST.map(item => {
-        const done = checkedSet.has(item.id);
-        return `<label class="flex items-start gap-3 p-3 rounded-xl border ${done ? 'border-[var(--success)]/60 bg-[var(--success)]/10' : 'border-[var(--border)] bg-[var(--secondary)]/30'} cursor-pointer">
-          <input type="checkbox" ${done ? 'checked' : ''} onchange="if(checkedSet.has('${item.id}')) checkedSet.delete('${item.id}'); else checkedSet.add('${item.id}'); renderChecklist();" class="mt-0.5 w-4 h-4 accent-[var(--success)] shrink-0" />
-          <div class="min-w-0 text-xs leading-relaxed"><div class="font-semibold ${done ? 'line-through opacity-75' : ''}">${item.title}</div><div class="text-[var(--muted-foreground)] mt-0.5">${item.detail}</div></div>
-        </label>`;
-      }).join('');
-      document.getElementById('checklistBar').style.width = `${Math.round((checkedSet.size / CHECKLIST.length) * 100)}%`;
-      document.getElementById('checklistProgressText').textContent = `${checkedSet.size} / ${CHECKLIST.length} reviewed`;
-    }
-    function resetChecklist() { checkedSet.clear(); renderChecklist(); }
-    function copyReportTemplate() {
-      const text = document.getElementById('reportTemplate').textContent;
-      const btn = document.getElementById('copyReportBtn');
-      const ok = () => { btn.textContent = 'Copied ✓'; setTimeout(() => btn.textContent = 'Copy Template', 1600); };
-      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(ok).catch(() => {});
-    }
-
-    // ==================== TAB 3: TRACK CALCULATOR & MULTIMODAL PATHOLOGY ====================
-    function updateTrackCalc() {
-      const D = parseFloat(document.getElementById('inputD').value);
-      const d = parseFloat(document.getElementById('inputd').value);
-      const hsi = parseFloat(document.getElementById('inputHSI').value);
-      const gt = Math.max(0, 0.83 * D - d);
-      const pctLoss = ((d / D) * 100).toFixed(1);
-      const offTrack = hsi > gt;
-      document.getElementById('valD').textContent = `${D.toFixed(1)} mm`;
-      document.getElementById('vald').textContent = `${d.toFixed(1)} mm (${pctLoss}%)`;
-      document.getElementById('valHSI').textContent = `${hsi.toFixed(1)} mm`;
-      const badge = document.getElementById('trackResultBadge');
-      badge.textContent = offTrack ? 'OFF-TRACK (Engaging)' : 'ON-TRACK (Non-engaging)';
-      badge.className = offTrack
-        ? 'px-3 py-1 rounded-full text-xs font-bold bg-[var(--error)]/15 text-[var(--error)] border border-[var(--error)]/40'
-        : 'px-3 py-1 rounded-full text-xs font-bold bg-[var(--success)]/15 text-[var(--success)] border border-[var(--success)]/40';
-      const action = parseFloat(pctLoss) >= 20
-        ? 'Significant glenoid bone loss (≥20%): consider anterior bony augmentation (e.g., Latarjet).'
-        : offTrack ? 'Off-track Hill-Sachs with <20% glenoid loss: consider arthroscopic Bankart + remplissage (or Latarjet in high-risk athletes).'
-        : 'On-track lesion with <20% glenoid loss: typically amenable to isolated arthroscopic Bankart repair.';
-      document.getElementById('trackSummary').innerHTML = `Glenoid Track <strong>GT = ${gt.toFixed(1)} mm</strong> vs. Hill-Sachs Interval <strong>HSI = ${hsi.toFixed(1)} mm</strong> · Bone loss: <strong>${pctLoss}%</strong>. <span class="text-[var(--muted-foreground)]">${action}</span>`;
-    }
-
-    function filterPath(cat) {
-      currentPathCat = cat;
-      document.querySelectorAll('.pf-btn').forEach(b => {
-        const active = b.dataset.cat === cat;
-        b.className = active
-          ? 'pf-btn px-3 py-1.5 rounded-full text-xs font-semibold border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer'
-          : 'pf-btn px-3 py-1.5 rounded-full text-xs font-semibold border border-[var(--border)] bg-[var(--secondary)] text-[var(--foreground)] cursor-pointer';
-      });
-      document.getElementById('trackCalcCard').classList.toggle('hidden', cat !== 'all' && cat !== 'instability');
-      renderPathology(cat);
-    }
-
-    function setModality(pid, mkey) {
-      activeModality[pid] = mkey;
-      renderPathology(currentPathCat);
-    }
-    function togglePathPin(pid, mkey) {
-      const k = `${pid}_${mkey}`;
-      cardPinState[k] = !(cardPinState[k] !== undefined ? cardPinState[k] : globalLabels);
-      renderPathology(currentPathCat);
-    }
-    function openPathLightbox(pid, mkey) {
-      const p = PATHOLOGY.find(x => x.id === pid);
-      const m = p.modalities.find(x => x.key === mkey);
-      if (!m || !m.src) return;
-      const show = cardPinState[`${pid}_${mkey}`] !== undefined ? cardPinState[`${pid}_${mkey}`] : globalLabels;
-      openLightbox({ src: m.src, title: `${p.title} — ${m.label}`, sub: p.badge, footer: `${m.desc}<br/><span style="opacity:0.75">Source: ${m.attr || ''}</span>`, pins: m.pins || [], isPath: true, showPins: show });
-    }
-
-    function renderPathology(cat) {
-      const list = cat === 'all' ? PATHOLOGY : PATHOLOGY.filter(p => p.cat === cat);
-      document.getElementById('pathologyList').innerHTML = list.map(p => {
-        const defaultMod = p.modalities.find(m => m.src && (m.key === 'mri')) || p.modalities.find(m => m.src) || p.modalities[0];
-        const selKey = activeModality[p.id] || defaultMod.key;
-        const m = p.modalities.find(x => x.key === selKey) || defaultMod;
-        const pinScope = `${p.id}_${m.key}`;
-        const show = cardPinState[pinScope] !== undefined ? cardPinState[pinScope] : globalLabels;
-
-        const modTabs = p.modalities.map(mod => {
-          const isSel = mod.key === m.key;
-          const hasImg = !!mod.src;
-          return `<button type="button" onclick="setModality('${p.id}', '${mod.key}')"
-            class="px-3 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer transition-colors ${isSel ? 'border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)]' : 'border-[var(--border)] bg-[var(--secondary)] text-[var(--foreground)]'}">
-            ${mod.label}${hasImg ? ' ●' : ''}
-          </button>`;
-        }).join('');
-
-        const mediaBlock = m.src ? `
-          <div class="space-y-2">
-            <div class="pacs-frame cursor-zoom-in" onclick="openPathLightbox('${p.id}', '${m.key}')">
-              <img src="${m.src}" alt="${p.title} on ${m.label}" loading="lazy" />
-              <div class="pin-layer">${renderPinsHTML(pinScope, m.pins || [], show, true)}</div>
-              <button type="button" onclick="event.stopPropagation(); openPathLightbox('${p.id}', '${m.key}')" class="zoom-badge">🔍 Zoom</button>
-            </div>
-            <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--muted-foreground)]">
-              <span>Source: ${m.attr}</span>
-              ${(m.pins && m.pins.length) ? `<button onclick="togglePathPin('${p.id}', '${m.key}')" class="px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--secondary)] text-[var(--foreground)] font-medium cursor-pointer">${show ? 'Hide Pins' : 'Show Pins'}</button>` : ''}
-            </div>
-            <div class="p-3 rounded-lg bg-[var(--secondary)] border border-[var(--border)] text-xs leading-relaxed">
-              <strong class="text-[var(--primary)]">${m.label} Appearance:</strong> <span class="text-[var(--foreground)]/90">${m.desc}</span>
-            </div>
-            ${(m.pins && m.pins.length) ? `<ul class="space-y-1">${m.pins.map(pin => `<li class="lm-item text-xs p-2 rounded border border-[var(--border)]/70 cursor-pointer hover:bg-[var(--secondary)]/60" data-scope="${pinScope}" data-pin="${pin.n}" onclick="focusPin('${pinScope}', ${pin.n})"><strong class="text-[var(--error)]">#${pin.n} ${pin.name}:</strong> <span class="text-[var(--muted-foreground)]">${pin.pearl}</span></li>`).join('')}</ul>` : ''}
-          </div>
-        ` : `
-          <div class="p-5 rounded-xl bg-[var(--secondary)]/70 border border-dashed border-[var(--border)] text-xs leading-relaxed space-y-1.5">
-            <div class="font-bold text-[var(--foreground)]">${m.label} — Role &amp; Limitations</div>
-            <p class="text-[var(--muted-foreground)]">${m.desc}</p>
-            <p class="text-[var(--primary)] font-medium pt-1">Select a modality marked ● above to inspect clinical imaging.</p>
-          </div>
-        `;
-
-        return `<article class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-4">
-          <div class="space-y-2 border-b border-[var(--border)]/60 pb-3">
-            <div class="flex flex-wrap items-center gap-2">
-              <span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-[var(--error)]/15 text-[var(--error)] border border-[var(--error)]/30">${p.badge}</span>
-              <h3 class="text-base font-bold">${p.title}</h3>
-            </div>
-            <div class="p-3 rounded-lg bg-[var(--secondary)]/55 border border-[var(--border)] text-xs leading-relaxed">
-              <strong class="text-[var(--foreground)]">Definition:</strong> <span class="text-[var(--muted-foreground)]">${p.definition}</span>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-            <div class="lg:col-span-7 space-y-3">
-              <div class="flex flex-wrap items-center gap-1.5">
-                <span class="text-xs font-semibold text-[var(--muted-foreground)] mr-1">Modality:</span>
-                ${modTabs}
-                <span class="text-xs text-[var(--muted-foreground)] ml-1">(● = image)</span>
-              </div>
-              ${mediaBlock}
-            </div>
-            <div class="lg:col-span-5 space-y-3 text-xs leading-relaxed">
-              <div class="p-3 rounded-lg bg-[var(--secondary)] border border-[var(--border)]">
-                <strong>Surgical Relevance / Must-Report:</strong>
-                <div class="text-[var(--muted-foreground)] mt-1">${p.surgical}</div>
-              </div>
-              <div class="p-3 rounded-lg bg-[var(--warning)]/10 border border-[var(--warning)]/30">
-                <strong class="text-[var(--warning)]">Pitfall to Avoid:</strong>
-                <div class="text-[var(--muted-foreground)] mt-1">${p.pitfalls}</div>
-              </div>
-              <details class="diagram-drawer rounded-xl border border-[var(--border)] bg-[var(--secondary)]/40 overflow-hidden">
-                <summary class="px-3.5 py-2.5 cursor-pointer flex items-center justify-between gap-2 font-semibold text-xs hover:bg-[var(--secondary)]">
-                  <span>📐 Expand Illustrative Diagram</span>
-                  <span class="text-[var(--primary)]">Toggle ▾</span>
-                </summary>
-                <div class="p-3 border-t border-[var(--border)] overflow-x-auto bg-[var(--background)]">
-                  ${p.diagram}
-                </div>
-              </details>
-            </div>
-          </div>
-        </article>`;
-      }).join('');
-    }
-
-    // ==================== TAB 4: CASE CHALLENGES ====================
-    function openCaseLightbox(idx) {
-      const c = CASES[idx];
-      const revealed = quizAnswers[c.id] !== undefined;
-      openLightbox({ src: c.src, title: c.title, sub: revealed ? 'Revealed' : 'Unlabelled Unknown', footer: revealed ? `${c.explanation}<br/><span style="color:#38bdf8">${c.pearl}</span>` : 'Commit to an answer first to reveal labels and pearl.', pins: c.pins, isPath: c.isPath, showPins: revealed });
-    }
-    function renderCases() {
-      let score = 0;
-      document.getElementById('casesList').innerHTML = CASES.map((c, cidx) => {
-        const ans = quizAnswers[c.id];
-        const revealed = ans !== undefined;
-        if (ans === c.correct) score++;
-        return `<article class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3 flex flex-col">
-          <div class="flex items-start justify-between gap-2">
-            <h3 class="text-sm font-bold">${c.title}</h3>
-            <span class="shrink-0 px-2 py-0.5 rounded-full text-xs font-semibold ${!revealed ? 'bg-[var(--secondary)] text-[var(--muted-foreground)]' : (ans === c.correct ? 'bg-[var(--success)]/15 text-[var(--success)]' : 'bg-[var(--error)]/15 text-[var(--error)]')}">
-              ${!revealed ? 'Unlabelled' : (ans === c.correct ? 'Correct ✓' : (ans === 'revealed' ? 'Revealed' : 'Review'))}
-            </span>
-          </div>
-          <div class="pacs-frame max-w-[460px] w-full mx-auto cursor-zoom-in" onclick="openCaseLightbox(${cidx})">
-            <img src="${c.src}" alt="${c.title}" loading="lazy" />
-            <div class="pin-layer">${renderPinsHTML(c.id, c.pins, revealed, c.isPath)}</div>
-            <button type="button" onclick="event.stopPropagation(); openCaseLightbox(${cidx})" class="zoom-badge">🔍 Zoom</button>
-          </div>
-          <p class="text-xs leading-relaxed">${c.stem}</p>
-          <div class="space-y-1.5">
-            ${c.options.map((opt, idx) => {
-              let cls = 'border-[var(--border)] bg-[var(--secondary)]/40 hover:bg-[var(--secondary)]';
-              if (revealed) {
-                if (idx === c.correct) cls = 'border-[var(--success)] bg-[var(--success)]/15 font-semibold';
-                else if (idx === ans) cls = 'border-[var(--error)] bg-[var(--error)]/15 opacity-90';
-                else cls = 'border-[var(--border)]/50 opacity-60';
-              }
-              return `<button type="button" ${revealed ? 'disabled' : ''} onclick="quizAnswers['${c.id}']=${idx}; renderCases();" class="w-full text-left p-2.5 rounded-lg border text-xs leading-snug ${revealed ? 'cursor-default' : 'cursor-pointer'} ${cls}"><strong>${String.fromCharCode(65 + idx)}.</strong> ${opt}</button>`;
-            }).join('')}
-          </div>
-          ${!revealed ? `<button onclick="quizAnswers['${c.id}']='revealed'; renderCases();" class="mt-auto self-start px-3 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)] bg-[var(--secondary)] text-[var(--foreground)] cursor-pointer">Reveal Labels &amp; Answer</button>` : `<div class="p-3 rounded-lg bg-[var(--secondary)] border border-[var(--border)] text-xs space-y-1.5 leading-relaxed mt-auto"><div><strong>Explanation:</strong> <span class="text-[var(--muted-foreground)]">${c.explanation}</span></div><div class="text-[var(--primary)] font-medium">${c.pearl}</div></div>`}
-        </article>`;
-      }).join('');
-      document.getElementById('quizScoreText').textContent = `Score: ${score} / ${CASES.length}`;
-      document.getElementById('caseBadge').textContent = `${score}/${CASES.length}`;
-    }
-    function resetQuiz() { quizAnswers = {}; renderCases(); }
-
-    // ==================== TAB 5: RESOURCES ====================
-    function filterResources(cat) {
-      document.querySelectorAll('.rf-btn').forEach(b => {
-        const active = b.dataset.rcat === cat;
-        b.className = active
-          ? 'rf-btn px-3 py-1.5 rounded-full text-xs font-semibold border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer'
-          : 'rf-btn px-3 py-1.5 rounded-full text-xs font-semibold border border-[var(--border)] bg-[var(--secondary)] text-[var(--foreground)] cursor-pointer';
-      });
-      const list = cat === 'all' ? RESOURCES : RESOURCES.filter(r => r.cat === cat);
-      document.getElementById('resourcesGrid').innerHTML = list.map(r => `
-        <a href="${r.url}" target="_blank" rel="noopener noreferrer" class="block bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] rounded-xl p-4 transition-colors space-y-1.5">
-          <div class="flex items-center justify-between gap-2"><span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)]">${r.cat}</span><span class="text-xs text-[var(--link)] font-medium">Open ↗</span></div>
-          <h3 class="text-sm font-bold text-[var(--foreground)]">${r.title}</h3>
-          <div class="text-xs text-[var(--muted-foreground)]">${r.author}</div>
-          <p class="text-xs text-[var(--muted-foreground)] leading-relaxed pt-0.5">${r.desc}</p>
-        </a>
-      `).join('');
-    }
-
-    // Initial render
-    renderStack();
-    renderClock();
-    renderVariants();
-    renderChecklist();
-    updateTrackCalc();
-    renderPathology('all');
-    renderCases();
-    filterResources('all');
   </script>
 </body>
 </html>

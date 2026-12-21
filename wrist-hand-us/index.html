@@ -1,0 +1,1226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wrist, Hand &amp; Fingers Ultrasound — Specialist Teaching Atlas</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --background: #0b111b;
+      --card: #111827;
+      --secondary: #1e293b;
+      --border: #2c3a4f;
+      --card-border: #2c3a4f;
+      --foreground: #f1f5f9;
+      --muted-foreground: #94a3b8;
+      --primary: #38bdf8;
+      --primary-foreground: #082f49;
+      --secondary-foreground: #e2e8f0;
+      --link: #38bdf8;
+      --success: #34d399;
+      --warning: #fbbf24;
+      --error: #fb7185;
+    }
+    html.light {
+      --background: #f8fafc;
+      --card: #ffffff;
+      --secondary: #f1f5f9;
+      --border: #cbd5e1;
+      --card-border: #cbd5e1;
+      --foreground: #0f172a;
+      --muted-foreground: #475569;
+      --primary: #0284c7;
+      --primary-foreground: #ffffff;
+      --secondary-foreground: #1e293b;
+      --link: #0284c7;
+      --success: #059669;
+      --warning: #d97706;
+      --error: #e11d48;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 14px;
+      margin: 0;
+    }
+    .pacs-frame {
+      position: relative;
+      background-color: #060a10;
+      border-radius: 0.625rem;
+      overflow: hidden;
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      user-select: none;
+    }
+    .pacs-frame img { display: block; width: 100%; height: auto; transition: filter 0.1s linear; }
+    .pacs-hud-top {
+      position: absolute; top: 0; left: 0; right: 0;
+      display: flex; justify-content: space-between; align-items: flex-start;
+      padding: 8px 10px;
+      background: linear-gradient(180deg, rgba(6,10,16,0.84) 0%, rgba(6,10,16,0) 100%);
+      pointer-events: none; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px; color: #e2e8f0; text-shadow: 0 1px 3px rgba(0,0,0,0.95); z-index: 5;
+    }
+    .pacs-hud-bottom {
+      position: absolute; bottom: 0; left: 0; right: 0;
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 8px 10px;
+      background: linear-gradient(0deg, rgba(6,10,16,0.84) 0%, rgba(6,10,16,0) 100%);
+      pointer-events: none; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px; color: #94a3b8; z-index: 5;
+    }
+    .pin-layer { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 6; }
+    .pin-btn {
+      position: absolute; transform: translate(-50%, -50%);
+      width: 24px; height: 24px; border-radius: 9999px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 12px; font-weight: 700; cursor: pointer; pointer-events: auto;
+      background: rgba(56, 189, 248, 0.94); color: #04121f; border: 2px solid #f8fafc;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.7); transition: transform 0.14s ease, background-color 0.14s ease;
+    }
+    .pin-btn:hover, .pin-btn.active {
+      transform: translate(-50%, -50%) scale(1.24); background: #f59e0b; color: #111827;
+      box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.42), 0 4px 12px rgba(0,0,0,0.8); z-index: 12;
+    }
+    .pin-btn.path-pin { background: rgba(244, 63, 94, 0.94); color: #ffffff; }
+    .pin-btn.path-pin:hover, .pin-btn.path-pin.active { background: #f59e0b; color: #111827; }
+    .zoom-badge {
+      position: absolute; right: 8px; bottom: 8px; z-index: 8;
+      background: rgba(15, 23, 42, 0.85); color: #f8fafc;
+      border: 1px solid rgba(148, 163, 184, 0.45); border-radius: 6px;
+      padding: 3px 8px; font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .zoom-badge:hover { background: #0284c7; border-color: #38bdf8; }
+    .tab-btn { border-bottom: 2px solid transparent; transition: color 0.15s ease, border-color 0.15s ease; }
+    .tab-btn.active { border-bottom-color: var(--primary); color: var(--primary); font-weight: 600; }
+    .comp-btn { cursor: pointer; transition: filter 0.15s ease; }
+    .comp-btn:hover { filter: brightness(1.18); }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .dicom-viewport:focus { outline: 2px solid var(--primary); outline-offset: 2px; }
+    details.diagram-drawer > summary { list-style: none; }
+    details.diagram-drawer > summary::-webkit-details-marker { display: none; }
+    #lightbox {
+      display: none; position: fixed; inset: 0; z-index: 100;
+      background: rgba(3, 6, 12, 0.94); backdrop-filter: blur(4px);
+    }
+    #lightbox.open { display: flex; flex-direction: column; }
+    #lightboxImgWrap { overflow: auto; display: flex; align-items: center; justify-content: center; flex: 1; padding: 12px; }
+    #lightboxStage { position: relative; display: inline-block; transition: width 0.15s ease; background: #060a10; }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased">
+
+  <!-- Module Switcher Strip -->
+  <div class="bg-[var(--background)] border-b border-[var(--border)]">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-1.5 flex items-center gap-2 text-xs overflow-x-auto no-scrollbar whitespace-nowrap">
+      <a href="../" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:border-[var(--primary)]">← Atlas Hub</a>
+      <span class="text-[var(--muted-foreground)]">/</span>
+      <a href="../shoulder/" class="px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:border-[var(--primary)]">01 · MRI Shoulder</a>
+      <span class="px-2.5 py-1 rounded-md bg-[var(--primary)]/15 text-[var(--primary)] font-semibold border border-[var(--primary)]/30">02 · Wrist, Hand &amp; Fingers US</span>
+    </div>
+  </div>
+
+  <!-- Sticky Header -->
+  <header class="sticky top-0 z-30 bg-[var(--card)] border-b border-[var(--border)]">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 pt-3 sm:pt-4">
+      <div class="flex flex-wrap items-start justify-between gap-2 pb-3">
+        <div class="min-w-0">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)]">
+              Series 02 · MSK US
+            </span>
+            <span class="text-xs text-[var(--muted-foreground)]">Specialist · Fellow · Resident Multimodal Atlas</span>
+          </div>
+          <h1 class="text-lg sm:text-xl font-bold tracking-tight mt-1">Wrist, Hand &amp; Fingers Ultrasound — Teaching Atlas</h1>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="themeBtn" onclick="toggleTheme()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)] bg-[var(--secondary)] text-[var(--foreground)] hover:opacity-90 cursor-pointer">
+            <span id="themeIcon">☀️</span>
+            <span id="themeText">Light</span>
+          </button>
+          <button id="globalLabelsBtn" onclick="toggleGlobalLabels()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)] bg-[var(--secondary)] text-[var(--foreground)] hover:opacity-90 cursor-pointer">
+            <span id="globalLabelsDot" class="w-2 h-2 rounded-full bg-[var(--success)]"></span>
+            <span id="globalLabelsText">Labels: ON</span>
+          </button>
+        </div>
+      </div>
+
+      <nav class="flex gap-1 overflow-x-auto no-scrollbar whitespace-nowrap -mb-px text-xs sm:text-sm" role="tablist">
+        <button class="tab-btn active px-3 py-2.5 shrink-0 text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer" data-tab="anatomy" onclick="switchTab('anatomy')">1. Normal Anatomy &amp; Variants</button>
+        <button class="tab-btn px-3 py-2.5 shrink-0 text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer" data-tab="search" onclick="switchTab('search')">2. ESSR Protocol &amp; Report</button>
+        <button class="tab-btn px-3 py-2.5 shrink-0 text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer" data-tab="pathology" onclick="switchTab('pathology')">3. Pathology (Multimodal)</button>
+        <button class="tab-btn px-3 py-2.5 shrink-0 text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer" data-tab="cases" onclick="switchTab('cases')">4. Case Challenges <span id="caseBadge" class="ml-1 px-1.5 py-0.5 rounded text-xs bg-[var(--secondary)] text-[var(--foreground)]">0/6</span></button>
+        <button class="tab-btn px-3 py-2.5 shrink-0 text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer" data-tab="resources" onclick="switchTab('resources')">5. Resource Library</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-5 sm:py-6 space-y-6">
+
+    <!-- ==================== TAB 1: NORMAL ANATOMY & VARIANTS ==================== -->
+    <section id="tab-anatomy" class="tab-panel space-y-6">
+
+      <!-- Setup & Anisotropy Collapsible -->
+      <details class="bg-[var(--card)] border border-[var(--border)] rounded-xl overflow-hidden">
+        <summary class="px-4 py-3 cursor-pointer flex flex-wrap items-center justify-between gap-2 hover:bg-[var(--secondary)]/40 text-sm font-semibold">
+          <span>ESSR Wrist / Hand Ultrasound Setup, Ergonomics &amp; Anisotropy Pitfall</span>
+          <span class="text-xs font-normal text-[var(--muted-foreground)]">Click to expand</span>
+        </summary>
+        <div class="p-4 pt-2 border-t border-[var(--border)] space-y-3 text-xs leading-relaxed">
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div class="p-3 rounded-lg bg-[var(--secondary)] border border-[var(--border)]">
+              <strong class="text-[var(--primary)]">Probe Selection</strong>
+              <p class="text-[var(--muted-foreground)] mt-1">High-frequency linear array (<strong>12–18+ MHz</strong>; 24 MHz ultra-high for pulleys, sagittal bands &amp; nerves). Use a <strong>hockey-stick</strong> probe for digits and thumb UCL.</p>
+            </div>
+            <div class="p-3 rounded-lg bg-[var(--secondary)] border border-[var(--border)]">
+              <strong class="text-[var(--primary)]">Gel Standoff &amp; Pressure</strong>
+              <p class="text-[var(--muted-foreground)] mt-1">Apply a generous layer of gel ("floating probe") over thin dorsal skin, digits, and Power Doppler exams — excess probe pressure collapses microvessels and hides low-grade synovitis!</p>
+            </div>
+            <div class="p-3 rounded-lg bg-[var(--secondary)] border border-[var(--border)]">
+              <strong class="text-[var(--primary)]">Dynamic &amp; Contralateral</strong>
+              <p class="text-[var(--muted-foreground)] mt-1">Key advantage over MRI: perform real-time flexion/extension for triggering, bowstringing, ECU snapping, and Stener interposition, always comparing with the asymptomatic side.</p>
+            </div>
+          </div>
+          <div class="p-3 rounded-lg bg-[var(--warning)]/10 border border-[var(--warning)]/30">
+            <strong class="text-[var(--warning)]">Anisotropy Pitfall (US Equivalent of Magic Angle):</strong> Tendons appear spuriously <strong>hypoechoic (dark)</strong> when the ultrasound beam deviates even <strong>2–5° from perpendicular</strong> — classically mimicking tears or tendinosis at Lister’s tubercle, carpal tunnel entry, and distal phalanx insertions. <em>Fix:</em> Rock/heel-toe the probe perpendicular to the tendon; anisotropy clears instantly, true pathology stays hypoechoic. Note that peripheral nerves show far less anisotropy than adjacent tendons!
+          </div>
+        </div>
+      </details>
+
+      <!-- Scrollable Cine/DICOM-like US Sweep Viewer -->
+      <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base font-bold">Scrollable Normal Ultrasound Sweep Viewer</h2>
+            <p class="text-xs text-[var(--muted-foreground)] mt-0.5">Scroll with your <strong>mouse wheel</strong> over the US viewport, drag the slider, or press <strong>← / → arrow keys</strong> to step through each ESSR sweep.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button class="stack-btn px-3 py-1.5 rounded-lg text-xs font-semibold border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer" data-stack="volar" onclick="selectStack('volar')">Volar Wrist (4)</button>
+            <button class="stack-btn px-3 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)] bg-[var(--secondary)] text-[var(--foreground)] cursor-pointer" data-stack="dorsal" onclick="selectStack('dorsal')">Dorsal Wrist (4)</button>
+            <button class="stack-btn px-3 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)] bg-[var(--secondary)] text-[var(--foreground)] cursor-pointer" data-stack="finger" onclick="selectStack('finger')">Hand &amp; Fingers (4)</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <div class="lg:col-span-7 space-y-3">
+            <div id="dicomViewport" tabindex="0" class="pacs-frame dicom-viewport max-w-[600px] w-full mx-auto cursor-ns-resize">
+              <div class="pacs-hud-top">
+                <div id="hudTopLeft">VOLAR · US SWEEP</div>
+                <div id="hudTopRight" class="text-right font-bold text-[#38bdf8]">SLICE 1 / 4</div>
+              </div>
+              <img id="dicomImg" src="" alt="Normal wrist/hand ultrasound frame" />
+              <div id="dicomPinLayer" class="pin-layer"></div>
+              <div class="pacs-hud-bottom">
+                <span id="hudLevel">Proximal Level</span>
+                <span class="hidden sm:inline">Wheel / ↑↓ to scroll</span>
+              </div>
+              <button type="button" onclick="openDicomLightbox()" class="zoom-badge">🔍 Zoom</button>
+            </div>
+
+            <div class="bg-[var(--secondary)]/60 border border-[var(--border)] rounded-xl p-3 space-y-2.5">
+              <div class="flex items-center gap-2">
+                <button onclick="stepSlice(-1)" class="px-2.5 py-1 rounded-md text-xs font-semibold border border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)] cursor-pointer">◀ Prev</button>
+                <input id="sliceSlider" type="range" min="0" max="3" value="0" oninput="goSlice(Number(this.value))" class="flex-1 accent-[var(--primary)] cursor-pointer" />
+                <button onclick="stepSlice(1)" class="px-2.5 py-1 rounded-md text-xs font-semibold border border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)] cursor-pointer">Next ▶</button>
+              </div>
+              <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div class="flex flex-wrap items-center gap-3">
+                  <label class="flex items-center gap-1.5 text-[var(--muted-foreground)]">B <input id="dicomBright" type="range" min="60" max="170" value="100" oninput="applyDicomWL()" class="w-16 sm:w-20 accent-[var(--primary)]" /></label>
+                  <label class="flex items-center gap-1.5 text-[var(--muted-foreground)]">C <input id="dicomContrast" type="range" min="70" max="200" value="100" oninput="applyDicomWL()" class="w-16 sm:w-20 accent-[var(--primary)]" /></label>
+                  <button onclick="resetDicomWL()" class="px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] cursor-pointer">Reset W/L</button>
+                </div>
+                <button id="stackLabelToggle" onclick="stackShowLabels=!stackShowLabels; renderStack();" class="px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--card)] font-semibold cursor-pointer">Hide Labels</button>
+              </div>
+            </div>
+            <div id="dicomAttr" class="text-xs text-[var(--muted-foreground)]"></div>
+          </div>
+
+          <div class="lg:col-span-5 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <span id="sliceBadge" class="inline-flex px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[var(--primary)]/15 text-[var(--primary)] border border-[var(--primary)]/30"></span>
+              <span id="sliceSeq" class="text-xs font-mono text-[var(--muted-foreground)]"></span>
+            </div>
+            <h3 id="sliceTitle" class="text-sm sm:text-base font-bold"></h3>
+            <p id="sliceDesc" class="text-xs text-[var(--muted-foreground)] leading-relaxed"></p>
+            <ul id="sliceLandmarks" class="space-y-1.5 pt-1"></ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- Interactive Dorsal 6 Extensor Compartments Map -->
+      <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-4">
+        <div>
+          <h2 class="text-base font-bold">Interactive Dorsal Wrist Extensor Compartments (I–VI, Lister’s Tubercle Level)</h2>
+          <p class="text-xs text-[var(--muted-foreground)] mt-0.5">Click any compartment box (Radial → Ulnar) to view exact tendon contents, bony landmarks, variants, and classic pathology.</p>
+        </div>
+        <div class="overflow-x-auto">
+          <svg viewBox="0 0 680 148" class="w-full min-w-[540px] h-auto" aria-label="Six dorsal extensor compartments">
+            <!-- Radius / Ulna bones underneath -->
+            <rect x="20" y="96" width="470" height="36" rx="12" fill="var(--secondary)" stroke="var(--border)" stroke-width="2" />
+            <text x="150" y="119" text-anchor="middle" fill="var(--muted-foreground)" font-size="12" font-weight="600">DISTAL RADIUS</text>
+            <!-- Lister's tubercle bump -->
+            <path d="M235 96 L248 76 L262 96 Z" fill="var(--warning)" stroke="var(--foreground)" stroke-width="1.5" />
+            <text x="248" y="118" text-anchor="middle" fill="var(--warning)" font-size="12" font-weight="700">Lister’s</text>
+            <rect x="508" y="96" width="152" height="36" rx="12" fill="var(--secondary)" stroke="var(--border)" stroke-width="2" />
+            <text x="584" y="119" text-anchor="middle" fill="var(--muted-foreground)" font-size="12" font-weight="600">ULNA (GROOVE)</text>
+            <g id="compBoxes"></g>
+          </svg>
+        </div>
+        <div id="compDetail" class="p-4 rounded-xl bg-[var(--secondary)]/60 border border-[var(--border)] text-xs leading-relaxed space-y-1.5"></div>
+      </section>
+
+      <!-- High-Res Normal Variants & Pitfalls -->
+      <section class="space-y-3">
+        <div>
+          <h2 class="text-base font-bold">High-Yield Wrist &amp; Hand US Variants &amp; Pitfalls</h2>
+          <p class="text-xs text-[var(--muted-foreground)]">Essential anatomical variants that alter surgery/injections or mimic pathology (click any image to zoom).</p>
+        </div>
+        <div id="variantsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </section>
+    </section>
+
+    <!-- ==================== TAB 2: ESSR PROTOCOL & REPORT ==================== -->
+    <section id="tab-search" class="tab-panel hidden space-y-6">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base font-bold">ESSR 8-Zone Wrist, Hand &amp; Finger Ultrasound Checklist</h2>
+            <p class="text-xs text-[var(--muted-foreground)] mt-0.5">Standardized sweep covering static B-mode, light-touch Power Doppler, and dynamic maneuvers.</p>
+          </div>
+          <div class="flex items-center gap-3">
+            <span id="checklistProgressText" class="text-xs font-mono font-semibold tabular-nums">0 / 8 scanned</span>
+            <button onclick="checkedSet.clear(); renderChecklist();" class="px-2.5 py-1 rounded-lg text-xs border border-[var(--border)] bg-[var(--secondary)] cursor-pointer">Reset</button>
+          </div>
+        </div>
+        <div class="w-full h-2 rounded-full bg-[var(--secondary)] overflow-hidden">
+          <div id="checklistBar" class="h-full bg-[var(--success)] transition-all duration-300" style="width:0%"></div>
+        </div>
+        <div id="checklistItems" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+      </div>
+
+      <!-- Annular Pulley System SVG -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3">
+        <div>
+          <h2 class="text-base font-bold">Digital Flexor Annular Pulley System (A1–A5) — Key US Zones</h2>
+          <p class="text-xs text-[var(--muted-foreground)]">Normal A1/A2 pulleys measure ~0.3–0.6 mm thick; <strong>A1 &gt; 0.62 mm</strong> supports trigger finger, while increased tendon-to-bone distance (<strong>&gt;1–2 mm</strong> in resisted flexion) indicates pulley rupture / bowstringing.</p>
+        </div>
+        <div class="overflow-x-auto">
+          <svg viewBox="0 0 680 148" class="w-full min-w-[540px] h-auto" aria-label="Digital flexor annular pulleys A1 to A5">
+            <!-- Bones: MC, PP, MP, DP -->
+            <rect x="20" y="72" width="175" height="30" rx="8" fill="var(--secondary)" stroke="var(--foreground)" stroke-width="1.5" />
+            <text x="107" y="92" text-anchor="middle" fill="var(--foreground)" font-size="12" font-weight="600">METACARPAL</text>
+            <rect x="210" y="72" width="170" height="28" rx="8" fill="var(--secondary)" stroke="var(--foreground)" stroke-width="1.5" />
+            <text x="295" y="90" text-anchor="middle" fill="var(--foreground)" font-size="12" font-weight="600">PROX. PHALANX</text>
+            <rect x="395" y="72" width="135" height="26" rx="7" fill="var(--secondary)" stroke="var(--foreground)" stroke-width="1.5" />
+            <text x="462" y="89" text-anchor="middle" fill="var(--foreground)" font-size="12" font-weight="600">MID. PHALANX</text>
+            <rect x="545" y="72" width="110" height="24" rx="7" fill="var(--secondary)" stroke="var(--foreground)" stroke-width="1.5" />
+            <text x="600" y="88" text-anchor="middle" fill="var(--foreground)" font-size="12" font-weight="600">DIST. PHALANX</text>
+            <!-- Flexor tendon band -->
+            <rect x="20" y="54" width="600" height="12" rx="4" fill="var(--primary)" opacity="0.6" />
+            <!-- Pulleys A1-A5 -->
+            <rect x="172" y="45" width="38" height="24" rx="4" fill="var(--error)" opacity="0.9" />
+            <text x="191" y="36" text-anchor="middle" fill="var(--error)" font-size="12" font-weight="700">A1</text>
+            <text x="191" y="124" text-anchor="middle" fill="var(--error)" font-size="12">Trigger</text>
+            <rect x="242" y="45" width="62" height="24" rx="4" fill="var(--warning)" opacity="0.9" />
+            <text x="273" y="36" text-anchor="middle" fill="var(--warning)" font-size="12" font-weight="700">A2</text>
+            <text x="273" y="124" text-anchor="middle" fill="var(--warning)" font-size="12">Climber tear</text>
+            <rect x="372" y="47" width="24" height="20" rx="3" fill="var(--success)" opacity="0.8" />
+            <text x="384" y="36" text-anchor="middle" fill="var(--success)" font-size="12" font-weight="700">A3</text>
+            <rect x="442" y="46" width="44" height="22" rx="4" fill="var(--warning)" opacity="0.9" />
+            <text x="464" y="36" text-anchor="middle" fill="var(--warning)" font-size="12" font-weight="700">A4</text>
+            <text x="464" y="124" text-anchor="middle" fill="var(--warning)" font-size="12">Strongest #2</text>
+            <rect x="526" y="47" width="22" height="20" rx="3" fill="var(--success)" opacity="0.8" />
+            <text x="537" y="36" text-anchor="middle" fill="var(--success)" font-size="12" font-weight="700">A5</text>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Structured US Report Template -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold">Specialist Wrist / Hand Ultrasound Report Template</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">Workstation-ready dictation template incorporating CSA/WFR, septum status, OMERACT Doppler grading, and dynamic findings.</p>
+          </div>
+          <button id="copyReportBtn" onclick="copyReportTemplate()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 cursor-pointer">Copy Template</button>
+        </div>
+        <pre id="reportTemplate" class="p-4 rounded-xl bg-[var(--secondary)] border border-[var(--border)] text-xs leading-relaxed overflow-x-auto whitespace-pre-wrap font-mono">EXAM: High-Resolution Ultrasound of the [Right/Left] [Wrist / Hand / Digit].
+INDICATION: [Pain / numbness / mass / trauma / inflammatory screening].
+TECHNIQUE: Grayscale &amp; Power/Color Doppler with [12-18 / 24] MHz linear probe ± dynamic maneuvers.
+
+VOLAR WRIST &amp; NERVES:
+- Median nerve: Pronator quadratus CSA __ mm²; carpal tunnel inlet CSA __ mm² (ΔCSA __ mm², WFR __). [Single trunk / bifid median nerve ± persistent median artery]. [Notch sign / hourglass flattening / hyperemia: yes/no].
+- Guyon's canal: Ulnar nerve &amp; artery [normal / compressed by ganglion or variant aADM muscle].
+- Flexor tendons (FDS/FDP/FPL/FCR): [Normal fibrillar echotexture / tenosynovitis / tear].
+
+DORSAL COMPARTMENTS (I-VI):
+- Comp I (APL/EPB): [Normal / De Quervain thickening + PD hyperemia]. Intracompartmental septum: [Absent / Present — complete/incomplete].
+- Comp II-V (ECRL/ECRB, EPL, EDC/EIP, EDM): [Normal / tenosynovitis / tear / intersection edema].
+- Comp VI (ECU): [Normally seated in ulnar groove / dynamic ulnar subluxation in supination / tenosynovitis].
+
+JOINTS, LIGAMENTS &amp; SYNOVITIS:
+- Radiocarpal / midcarpal / MCP / PIP / DIP recesses: [No effusion / OMERACT Grayscale 0-3 / Power Doppler 0-3].
+- Cortical erosions (confirmed in 2 orthogonal planes): [Absent / present — exclude bare-area depression].
+- Crystal signs: [None / double-contour sign / tophus / intracartilaginous CPPD].
+- Scapholunate / Thumb UCL: [Intact / tear / Stener lesion with interposed adductor aponeurosis].
+
+DIGITS, PULLEYS &amp; MASSES:
+- A1 pulley (if indicated): Thickness __ mm ([normal &lt;0.62 mm / thickened]). Dynamic triggering: [yes/no]. Bowstringing (tendon-to-bone distance __ mm).
+- Focal mass: [None / size __ x __ x __ mm; cystic vs. solid; internal Doppler; gliding with tendon: yes/no; joint stalk: yes/no].
+
+IMPRESSION:
+1. [Primary sonographic diagnosis + actionable metrics (CSA/WFR, septum, Stener, OMERACT grade)].
+2. [Critical anatomic variants for procedural/surgical safety (bifid nerve/PMA, 1st-comp septum)].</pre>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: MULTIMODAL PATHOLOGY ==================== -->
+    <section id="tab-pathology" class="tab-panel hidden space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base font-bold">Approach to Wrist, Hand &amp; Finger Pathology</h2>
+          <p class="text-xs text-[var(--muted-foreground)]">Every pathology includes a <strong>Definition</strong>, <strong>US · Doppler · X-ray · MRI · DECT</strong> image tabs with linked descriptions, and a <strong>click-to-expand SVG diagram</strong>.</p>
+        </div>
+        <div class="flex flex-wrap gap-1.5" id="pathFilters">
+          <button class="pf-btn px-3 py-1.5 rounded-full text-xs font-semibold border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer" data-cat="all" onclick="filterPath('all')">All (9)</button>
+          <button class="pf-btn px-3 py-1.5 rounded-full text-xs font-semibold border border-[var(--border)] bg-[var(--secondary)] text-[var(--foreground)] cursor-pointer" data-cat="nerve" onclick="filterPath('nerve')">Nerve &amp; Tunnel</button>
+          <button class="pf-btn px-3 py-1.5 rounded-full text-xs font-semibold border border-[var(--border)] bg-[var(--secondary)] text-[var(--foreground)] cursor-pointer" data-cat="tendon" onclick="filterPath('tendon')">Tendons &amp; Pulleys</button>
+          <button class="pf-btn px-3 py-1.5 rounded-full text-xs font-semibold border border-[var(--border)] bg-[var(--secondary)] text-[var(--foreground)] cursor-pointer" data-cat="ligament" onclick="filterPath('ligament')">Ligaments &amp; Trauma</button>
+          <button class="pf-btn px-3 py-1.5 rounded-full text-xs font-semibold border border-[var(--border)] bg-[var(--secondary)] text-[var(--foreground)] cursor-pointer" data-cat="mass" onclick="filterPath('mass')">Masses</button>
+          <button class="pf-btn px-3 py-1.5 rounded-full text-xs font-semibold border border-[var(--border)] bg-[var(--secondary)] text-[var(--foreground)] cursor-pointer" data-cat="arthropathy" onclick="filterPath('arthropathy')">Arthropathy</button>
+        </div>
+      </div>
+
+      <!-- Interactive Median Nerve CSA & WFR Calculator -->
+      <div id="ctsCalcCard" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm font-bold">Interactive Median Nerve CSA &amp; Wrist-to-Forearm Ratio (WFR) Calculator</h3>
+            <p class="text-xs text-[var(--muted-foreground)]">Thresholds: <code class="px-1 py-0.5 rounded bg-[var(--secondary)]">ΔCSA ≥ 2–4 mm²</code> · <code class="px-1 py-0.5 rounded bg-[var(--secondary)]">WFR ≥ 1.4</code> · For bifid median nerve, <strong>sum both trunks</strong>.</p>
+          </div>
+          <span id="ctsBadge" class="px-3 py-1 rounded-full text-xs font-bold bg-[var(--warning)]/15 text-[var(--warning)] border border-[var(--warning)]/40">MODERATE CTS</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+          <label class="space-y-1.5 block">
+            <div class="flex justify-between"><span>Proximal Forearm CSA (Pronator Quadratus)</span><span id="valForearm" class="font-mono font-bold">8.0 mm²</span></div>
+            <input id="inputForearm" type="range" min="4" max="14" step="0.5" value="8" oninput="updateCtsCalc()" class="w-full accent-[var(--primary)]" />
+          </label>
+          <label class="space-y-1.5 block">
+            <div class="flex justify-between"><span>Carpal Tunnel Inlet CSA (Scaphoid–Pisiform)</span><span id="valInlet" class="font-mono font-bold">14.0 mm²</span></div>
+            <input id="inputInlet" type="range" min="6" max="32" step="0.5" value="14" oninput="updateCtsCalc()" class="w-full accent-[var(--primary)]" />
+          </label>
+        </div>
+        <div id="ctsSummary" class="p-3 rounded-lg bg-[var(--secondary)] border border-[var(--border)] text-xs leading-relaxed"></div>
+      </div>
+
+      <div id="pathologyList" class="space-y-5"></div>
+
+      <!-- Quick Reference Grading Tables -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2">
+          <h3 class="text-sm font-bold">OMERACT Power Doppler Synovitis</h3>
+          <table class="w-full text-xs text-left border-collapse">
+            <thead><tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]"><th class="py-1.5 pr-2">Grade</th><th class="py-1.5 pl-2">Doppler Flow in Synovium</th></tr></thead>
+            <tbody class="divide-y divide-[var(--border)]/60">
+              <tr><td class="py-1.5 pr-2 font-bold">0</td><td class="py-1.5 pl-2">No flow inside synovium</td></tr>
+              <tr><td class="py-1.5 pr-2 font-bold">1</td><td class="py-1.5 pl-2">1–3 isolated punctate vessels (&lt;30%)</td></tr>
+              <tr><td class="py-1.5 pr-2 font-bold">2</td><td class="py-1.5 pl-2">Confluent signals covering ≤50% area</td></tr>
+              <tr><td class="py-1.5 pr-2 font-bold">3</td><td class="py-1.5 pl-2">Confluent signals covering &gt;50% area</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2">
+          <h3 class="text-sm font-bold">Guyon’s Canal Zones (I–III)</h3>
+          <table class="w-full text-xs text-left border-collapse">
+            <thead><tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]"><th class="py-1.5 pr-2">Zone</th><th class="py-1.5 pl-2">Deficit / Level</th></tr></thead>
+            <tbody class="divide-y divide-[var(--border)]/60">
+              <tr><td class="py-1.5 pr-2 font-bold">Zone I</td><td class="py-1.5 pl-2">Proximal (prior to bifurcation) → <strong>Motor + Sensory</strong></td></tr>
+              <tr><td class="py-1.5 pr-2 font-bold">Zone II</td><td class="py-1.5 pl-2">Deep canal (hook of hamate) → <strong>Pure Motor</strong></td></tr>
+              <tr><td class="py-1.5 pr-2 font-bold">Zone III</td><td class="py-1.5 pl-2">Superficial volar → <strong>Pure Sensory</strong></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2">
+          <h3 class="text-sm font-bold">Gout vs. CPPD vs. RA on Ultrasound</h3>
+          <table class="w-full text-xs text-left border-collapse">
+            <thead><tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]"><th class="py-1.5 pr-2">Entity</th><th class="py-1.5 pl-2">Key US Signature</th></tr></thead>
+            <tbody class="divide-y divide-[var(--border)]/60">
+              <tr><td class="py-1.5 pr-2 font-bold">Gout</td><td class="py-1.5 pl-2"><strong>Double-contour</strong> ON cartilage surface, snowstorm, tophi</td></tr>
+              <tr><td class="py-1.5 pr-2 font-bold">CPPD</td><td class="py-1.5 pl-2">Hyperechoic foci <strong>WITHIN</strong> cartilage / TFCC</td></tr>
+              <tr><td class="py-1.5 pr-2 font-bold">RA</td><td class="py-1.5 pl-2">Hypoechoic synovial hypertrophy + PD + marginal erosions</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: CASE CHALLENGES ==================== -->
+    <section id="tab-cases" class="tab-panel hidden space-y-5">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base font-bold">Specialist Case Challenges (Self-Test Mode)</h2>
+          <p class="text-xs text-[var(--muted-foreground)]">Images start <strong>unlabelled</strong>. Choose an answer or click Reveal to unlock pins, explanations, and dictation pearls. Click any image to zoom full-screen.</p>
+        </div>
+        <div class="flex items-center gap-3">
+          <span id="quizScoreText" class="text-xs font-mono font-bold px-3 py-1.5 rounded-lg bg-[var(--secondary)] border border-[var(--border)] tabular-nums">Score: 0 / 6</span>
+          <button onclick="quizAnswers={}; renderCases();" class="px-2.5 py-1.5 rounded-lg text-xs border border-[var(--border)] bg-[var(--secondary)] cursor-pointer">Reset Quiz</button>
+        </div>
+      </div>
+      <div id="casesList" class="grid grid-cols-1 lg:grid-cols-2 gap-5"></div>
+    </section>
+
+    <!-- ==================== TAB 5: RESOURCE LIBRARY ==================== -->
+    <section id="tab-resources" class="tab-panel hidden space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base font-bold">Pooled Open-Access Wrist, Hand &amp; Finger Resource Library</h2>
+          <p class="text-xs text-[var(--muted-foreground)]">Curated specialist references across high-resolution ultrasound, X-ray, DECT, and MRI.</p>
+        </div>
+        <div class="flex flex-wrap gap-1.5">
+          <button class="rf-btn px-3 py-1.5 rounded-full text-xs font-semibold border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer" data-rcat="all" onclick="filterResources('all')">All</button>
+          <button class="rf-btn px-3 py-1.5 rounded-full text-xs font-semibold border border-[var(--border)] bg-[var(--secondary)] cursor-pointer" data-rcat="Guidelines & Atlas" onclick="filterResources('Guidelines & Atlas')">Guidelines &amp; Atlas</button>
+          <button class="rf-btn px-3 py-1.5 rounded-full text-xs font-semibold border border-[var(--border)] bg-[var(--secondary)] cursor-pointer" data-rcat="PMC Review" onclick="filterResources('PMC Review')">PMC Open Access</button>
+        </div>
+      </div>
+      <div id="resourcesGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+      <div class="p-4 rounded-xl bg-[var(--secondary)]/60 border border-[var(--border)] text-xs text-[var(--muted-foreground)] leading-relaxed">
+        <strong class="text-[var(--foreground)]">Open-Access Image Attribution:</strong> All clinical images in <code>wrist-hand-us/assets/images/</code> are sourced from peer-reviewed PubMed Central articles under Creative Commons licenses (CC-BY / CC-BY-NC), credited under every viewport: Sahu et al. (2023, PMC10668937), Serhal et al. (2023, PMC10668945), Teh (2012, PMC4603238), Campbell et al. (2013, PMC3812850), Saran et al. (2025, PMC11899079), Lark et al. (2016, PMC5480664), Girish et al. (2013, PMC3621383), and Vassa et al. (2020, PMC7509702).
+      </div>
+    </section>
+  </main>
+
+  <!-- Full-Screen Lightbox -->
+  <div id="lightbox" onclick="if(event.target.id==='lightbox'||event.target.id==='lightboxImgWrap') closeLightbox()">
+    <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-3 bg-[#0c1320] border-b border-slate-700 text-xs text-slate-100">
+      <div class="min-w-0">
+        <div id="lbTitle" class="font-bold text-sm truncate">Image Viewer</div>
+        <div id="lbSub" class="text-slate-400 truncate"></div>
+      </div>
+      <div class="flex flex-wrap items-center gap-2 shrink-0">
+        <label class="flex items-center gap-1">B <input id="lbBright" type="range" min="50" max="190" value="100" oninput="updateLbFilter()" class="w-16 accent-sky-400" /></label>
+        <label class="flex items-center gap-1">C <input id="lbContrast" type="range" min="60" max="220" value="100" oninput="updateLbFilter()" class="w-16 accent-sky-400" /></label>
+        <button onclick="lbCurrent.invert=!lbCurrent.invert; updateLbFilter();" class="px-2 py-1 rounded border border-slate-600 bg-slate-800 cursor-pointer">Invert</button>
+        <button onclick="setLbZoom(1)" class="px-2 py-1 rounded border border-slate-600 bg-slate-800 cursor-pointer">1×</button>
+        <button onclick="setLbZoom(1.5)" class="px-2 py-1 rounded border border-slate-600 bg-slate-800 cursor-pointer">1.5×</button>
+        <button onclick="setLbZoom(2)" class="px-2 py-1 rounded border border-slate-600 bg-slate-800 cursor-pointer">2×</button>
+        <button onclick="lbCurrent.showPins=!lbCurrent.showPins; updateLbUI();" id="lbPinsBtn" class="px-2 py-1 rounded border border-slate-600 bg-slate-800 cursor-pointer">Labels</button>
+        <button onclick="resetLb()" class="px-2 py-1 rounded border border-slate-600 bg-slate-800 cursor-pointer">Reset</button>
+        <button onclick="closeLightbox()" class="px-2.5 py-1 rounded bg-rose-600 text-white font-bold cursor-pointer">✕ Close</button>
+      </div>
+    </div>
+    <div id="lightboxImgWrap"><div id="lightboxStage" style="width:min(92vw,760px);"><img id="lbImg" src="" alt="Full-screen view" style="display:block;width:100%;height:auto;" /><div id="lbPinLayer" class="pin-layer"></div></div></div>
+    <div id="lbFooter" class="px-4 py-2.5 bg-[#0c1320] border-t border-slate-700 text-xs text-slate-300 leading-relaxed max-h-[24vh] overflow-y-auto"></div>
+  </div>
+
+  <script>
+    // ==================== NORMAL US SWEEP STACKS ====================
+    const STACKS = {
+      volar: [
+        { src: 'assets/images/stacks/volar_01.jpg', seq: 'Axial US + Probe', level: '1 / 4 · Proximal Guyon’s Canal (Pisiform)',
+          title: 'Proximal Guyon’s Canal — Pisiform Level (Probe-Paired)',
+          desc: 'Place the probe transversely over the volar wrist crease at the pisiform (see photo below). Identify the pulsatile ulnar artery radially and the honeycomb ulnar nerve sandwiched tightly between artery and pisiform.',
+          attr: 'Saran et al., Diagnostics 2025 (PMC11899079, CC-BY 4.0)',
+          pins: [
+            { n: 1, x: 44, y: 17, name: 'Ulnar Artery (UA)', pearl: 'Anechoic round pulsatile vessel; radial landmark to locate ulnar nerve.' },
+            { n: 2, x: 61, y: 22, name: 'Ulnar Nerve (UN)', pearl: 'Hypoechoic/honeycomb oval sitting immediately ulnar to UA against pisiform (Zone I).' },
+            { n: 3, x: 88, y: 25, name: 'Pisiform Cortex', pearl: 'Bright rounded bony acoustic shadow forming the ulnar wall of Guyon’s canal.' }
+          ] },
+        { src: 'assets/images/stacks/volar_02.jpg', seq: 'Axial US + Probe', level: '2 / 4 · Mid Guyon’s Canal',
+          title: 'Mid Guyon’s Canal — Bifurcation Zone',
+          desc: 'Sliding 5–8 mm distally past the pisiform, the ulnar nerve begins splitting into superficial (sensory) and deep (motor) branches — crucial for Zone I vs. Zone II/III localization.',
+          attr: 'Saran et al., Diagnostics 2025 (PMC11899079, CC-BY 4.0)',
+          pins: [
+            { n: 1, x: 46, y: 20, name: 'Bifurcating Ulnar Neurovascular Bundle', pearl: 'Check for occult volar ganglion cysts or aberrant accessory ADM muscle.' }
+          ] },
+        { src: 'assets/images/stacks/volar_03.jpg', seq: 'Axial US + Probe', level: '3 / 4 · Distal Guyon (Hook of Hamate)',
+          title: 'Distal Guyon’s Canal — Hook of Hamate Level',
+          desc: 'At the distal carpal tunnel outlet, the hook of hamate anchors the ulnar edge of the flexor retinaculum while the deep motor branch dives ulnarly around its base.',
+          attr: 'Saran et al., Diagnostics 2025 (PMC11899079, CC-BY 4.0)',
+          pins: [
+            { n: 1, x: 68, y: 26, name: 'Hook of Hamate', pearl: 'Key bony landmark for both carpal tunnel outlet and Guyon’s Zone II motor compression.' }
+          ] },
+        { src: 'assets/images/stacks/volar_04.jpg', seq: 'Long & Short Axis US', level: '4 / 4 · Carpal Tunnel Sweep',
+          title: 'Carpal Tunnel — Long-Axis & Transverse Median Nerve Sweep',
+          desc: 'Note normal anatomy landmarks along the tunnel: long-axis view (A) spans forearm→inlet→outlet beneath the flexor retinaculum; short-axis views capture inlet (B, scaphoid–pisiform) and outlet (C, trapezium–hamate). *This clinical teaching frame shows CTS enlargement for direct notch/CSA orientation.*',
+          attr: 'Serhal et al., J Ultrason 2023 (PMC10668945, CC-BY-NC)',
+          pins: [
+            { n: 1, x: 10, y: 41, name: 'Retinacular Compression ("Notch Sign")', pearl: 'Hourglass narrowing under flexor retinaculum confirms mechanical entrapment.' },
+            { n: 2, x: 22, y: 24, name: 'Proximal Nerve Swelling (Long Axis)', pearl: 'Measure CSA here at the inlet for WFR calculation.' },
+            { n: 3, x: 57, y: 29, name: 'Inlet Short-Axis CSA (B)', pearl: 'Normal <10 mm²; trace just inside the bright epineurium.' },
+            { n: 4, x: 85, y: 36, name: 'Outlet Short-Axis (C)', pearl: 'Flattened oval median nerve beneath distal transverse carpal ligament.' }
+          ] }
+      ],
+      dorsal: [
+        { src: 'assets/images/stacks/dorsal_01.jpg', seq: 'Axial US (Pronation)', level: '1 / 4 · Comp. VI — Normal ECU (Pronation)',
+          title: '6th Compartment — Normal ECU Seated in Ulnar Groove (Pronation)',
+          desc: 'In forearm pronation, the extensor carpi ulnaris (ECU) tendon sits centrally and deeply inside the bony ulnar groove underneath its intact fibro-osseous subsheath.',
+          attr: 'Campbell et al., Br J Sports Med 2013 (PMC3812850, CC-BY-NC)',
+          pins: [
+            { n: 1, x: 53, y: 38, name: 'Normal ECU Tendon', pearl: 'Homogeneous echogenic fibrillar oval centered within the groove.' },
+            { n: 2, x: 53, y: 58, name: 'Ulnar Groove Cortex', pearl: 'Bright curved cortical cradle.' },
+            { n: 3, x: 55, y: 21, name: 'Intact ECU Subsheath', pearl: 'Thin hyperechoic roof preventing ulnar subluxation.' }
+          ] },
+        { src: 'assets/images/stacks/dorsal_02.jpg', seq: 'Axial US (Dynamic)', level: '2 / 4 · Comp. VI — Mid-Rotation',
+          title: 'Dynamic ECU Assessment — Transition to Supination',
+          desc: 'Always image ECU dynamically from pronation → neutral → full supination with ulnar deviation to unmask subsheath tears and volar/ulnar tendon subluxation.',
+          attr: 'Campbell et al., Br J Sports Med 2013 (PMC3812850, CC-BY-NC)',
+          pins: [{ n: 1, x: 50, y: 40, name: 'Dynamic Tendon Tracking', pearl: 'Mild translation inside groove can be physiologic — correlate with snapping & opposite side!' }] },
+        { src: 'assets/images/stacks/dorsal_03.jpg', seq: 'Axial US (Supination)', level: '3 / 4 · Comp. VI — Supination',
+          title: 'ECU Position in Supination — Groove Relationship',
+          desc: 'In supination/ulnar deviation, the tendon naturally angles over the ulnar rim. Subluxation >50% outside the groove with symptoms indicates subsheath rupture.',
+          attr: 'Campbell et al., Br J Sports Med 2013 (PMC3812850, CC-BY-NC)',
+          pins: [{ n: 1, x: 46, y: 36, name: 'ECU Rim Alignment', pearl: 'Check intact subsheath continuity without interposed fluid.' }] },
+        { src: 'assets/images/stacks/dorsal_04.jpg', seq: 'Axial Dorsal US', level: '4 / 4 · Dorsal Scapholunate Interval',
+          title: 'Dorsal Wrist — Scaphoid (S), Lunate (L) & SLIL Region',
+          desc: 'Slide distally from Lister’s tubercle to locate the scapholunate interval — the classic site for both dorsal scapholunate ligament tears and occult dorsal ganglion cysts (shown here!).',
+          attr: 'Teh, J Ultrason 2012 (PMC4603238, CC-BY-NC)',
+          pins: [
+            { n: 1, x: 38, y: 54, name: 'Scaphoid (S)', pearl: 'Radial bone of the proximal carpal row.' },
+            { n: 2, x: 66, y: 54, name: 'Lunate (L)', pearl: 'Central crescentic bone; dorsal SLIL bridges S to L.' },
+            { n: 3, x: 54, y: 28, name: 'Occult Dorsal Ganglion Site', pearl: 'Most common location of wrist ganglions — always probe directly over SLIL!' }
+          ] }
+      ],
+      finger: [
+        { src: 'assets/images/stacks/finger_01.jpg', seq: 'Extended-FOV Long Axis', level: '1 / 4 · Volar MCP & A1 Pulley',
+          title: 'Volar MCP Joint — Flexor Tendons & A1 Pulley Level',
+          desc: 'Extended field-of-view longitudinal scan along the volar aspect of the digit tracks the hyperechoic fibrillar FDS/FDP tendons gliding under the A1 pulley directly over the MCP joint.',
+          attr: 'Teh, J Ultrason 2012 (PMC4603238, CC-BY-NC)',
+          pins: [{ n: 1, x: 85, y: 24, name: 'A1 Pulley Level (Tiny Volar Ganglion)', pearl: 'Normal A1 pulley <0.62 mm; thickening causes trigger finger.' }] },
+        { src: 'assets/images/stacks/finger_02.jpg', seq: 'Orthogonal Dorsal US', level: '2 / 4 · Dorsal 2nd MCP Head',
+          title: 'Dorsal MCP Joint — Normal Bare-Area Pitfall',
+          desc: 'Always inspect cortical defects in TWO orthogonal planes. The normal dorsal concavity of the metacarpal neck mimics an erosion if viewed only on longitudinal scanning.',
+          attr: 'Sahu et al., J Ultrason 2023 (PMC10668937, CC-BY-NC)',
+          pins: [
+            { n: 1, x: 22, y: 16, name: 'Normal Dorsal Neck Depression (Long.)', pearl: 'Intact smooth cortex floor — normal anatomic pitfall!' },
+            { n: 2, x: 75, y: 16, name: 'Confirmed Intact Cortex (Trans.)', pearl: 'Orthogonal view excludes true inflammatory erosion.' }
+          ] },
+        { src: 'assets/images/stacks/finger_03.jpg', seq: 'Long Axis Thumb MCP', level: '3 / 4 · Ulnar Aspect Thumb MCP (UCL)',
+          title: 'Thumb MCP Ulnar Collateral Ligament (UCL) & Adductor Aponeurosis',
+          desc: 'Use a hockey-stick probe on the ulnar border of the thumb MCP joint. The intact UCL spans beneath the thin echogenic adductor aponeurosis; dynamic passive IP flexion reveals smooth gliding.',
+          attr: 'Lark et al., Hand (N Y) 2016 (PMC5480664, CC-BY-NC)',
+          pins: [
+            { n: 1, x: 60, y: 31, name: 'UCL / Joint Span', pearl: 'Intact deep band connects metacarpal head to proximal phalanx base.' },
+            { n: 2, x: 35, y: 16, name: 'Adductor Aponeurosis (Superficial)', pearl: 'Thin echogenic curtain — if torn UCL flips superficial to it, that is a STENER lesion!' }
+          ] },
+        { src: 'assets/images/stacks/finger_04.jpg', seq: 'Long Axis Dorsal DIP', level: '4 / 4 · Dorsal DIP Joint & Extensor Terminal',
+          title: 'Dorsal DIP Joint — Terminal Extensor & Mucous Cyst Site',
+          desc: 'Over the dorsum of the DIP joint, scan the terminal extensor tendon insertion for mallet finger (soft-tissue or bony avulsion) and osteoarthritic dorsal mucous cysts.',
+          attr: 'Teh, J Ultrason 2012 (PMC4603238, CC-BY-NC)',
+          pins: [
+            { n: 1, x: 23, y: 24, name: 'DIP Mucous Cyst (Ganglion)', pearl: 'Anechoic fluid-filled cyst arising from degenerate DIP joint.' },
+            { n: 2, x: 45, y: 47, name: 'DIP Joint Line', pearl: 'Inspect dorsal osteophytes and overlying nail bed compression.' }
+          ] }
+      ]
+    };
+
+    const COMPARTMENTS = [
+      { id: '1', label: 'I', x: 28, w: 62, color: '#f43f5e', tendons: 'APL + EPB', landmark: 'Radial styloid (lateral border)', path: 'De Quervain stenosing tenosynovitis — ALWAYS report presence of an intracompartmental septum (40–60%)!' },
+      { id: '2', label: 'II', x: 100, w: 68, color: '#f59e0b', tendons: 'ECRL + ECRB', landmark: 'Immediately radial to Lister’s tubercle', path: 'Proximal intersection syndrome (crossover with Comp. I ~4–5 cm proximal to wrist).' },
+      { id: '3', label: 'III', x: 180, w: 58, color: '#eab308', tendons: 'EPL', landmark: 'Immediately ulnar to Lister’s tubercle', path: 'Distal intersection syndrome (crossover over Comp. II) & attritional rupture after distal radius fracture/plate.' },
+      { id: '4', label: 'IV', x: 270, w: 88, color: '#10b981', tendons: 'EDC (4 slips) + EIP', landmark: 'Broad dorsal radius ulnar to EPL', path: 'Extensor tenosynovitis (RA), ganglion cysts, and accessory EDBM muscle (mimics dorsal mass!).' },
+      { id: '5', label: 'V', x: 372, w: 68, color: '#0ea5e9', tendons: 'EDM (ext. digiti minimi)', landmark: 'Directly over dorsal radioulnar joint (DRUJ)', path: 'EDM tenosynovitis / rupture in rheumatoid arthritis (Vaughan-Jackson syndrome).' },
+      { id: '6', label: 'VI', x: 525, w: 96, color: '#8b5cf6', tendons: 'ECU (ext. carpi ulnaris)', landmark: 'Ulnar styloid dorsal bony groove', path: 'ECU tenosynovitis, split tears & dynamic subsheath subluxation in supination/ulnar deviation.' }
+    ];
+
+    const VARIANTS = [
+      { src: 'assets/images/variants/var_bifid_pma.jpg', title: 'Bifid Median Nerve + Persistent Median Artery', mimic: 'CRITICAL Pre-Op Variant (2.8–18%)',
+        attr: 'Serhal et al., J Ultrason 2023 (PMC10668945, CC-BY-NC)',
+        key: 'High division of the median nerve proximal to the carpal tunnel, frequently accompanied by a persistent median artery (PMA) coursing between the two nerve trunks. Must be reported before carpal tunnel release to prevent catastrophic bleeding or nerve injury! Sum BOTH trunk CSAs when grading CTS.',
+        pins: [
+          { n: 1, x: 12, y: 20, name: 'Radial Trunk (Bifid MN)', pearl: 'Smaller/equal honeycomb oval on radial side.' },
+          { n: 2, x: 26, y: 26, name: 'Ulnar Trunk (Bifid MN)', pearl: 'Sum CSA of radial + ulnar trunks (cutoff ~12 mm² total).' },
+          { n: 3, x: 73, y: 47, name: 'Persistent Median Artery (Color Doppler)', pearl: 'Pulsatile vessel between trunks — watch for thrombosis (acute CTS mimic!).' }
+        ] },
+      { src: 'assets/images/variants/var_guyon_aadm.jpg', title: 'Accessory Abductor Digiti Minimi (aADM)', mimic: 'Mimics: Soft-Tissue Mass in Guyon’s Canal',
+        attr: 'Saran et al., Diagnostics 2025 (PMC11899079, CC-BY 4.0)',
+        key: 'Most common accessory muscle at the wrist (up to ~24%). Normally NO muscle tissue should reside inside Guyon’s canal at the pisiform level. Recognizable by normal fibrillar/pennate muscle echotexture that contracts/thickens on little-finger abduction.',
+        pins: [
+          { n: 1, x: 35, y: 38, name: 'Accessory ADM Muscle', pearl: 'Classic normal muscle architecture separating ulnar artery from nerve.' },
+          { n: 2, x: 52, y: 55, name: 'Ulnar Nerve (UN)', pearl: 'Usually asymptomatic, occasionally causes Guyon compression.' },
+          { n: 3, x: 84, y: 56, name: 'Pisiform Bone', pearl: 'Proximal canal landmark.' }
+        ] },
+      { src: 'assets/images/variants/var_bare_mc.jpg', title: 'Normal 2nd Metacarpal Head Depression', mimic: 'Mimics: Inflammatory Bone Erosion',
+        attr: 'Sahu et al., J Ultrason 2023 (PMC10668937, CC-BY-NC)',
+        key: 'Physiological cortical indentation along the dorsal neck of the 2nd metacarpal head. True erosions per OMERACT must show cortical break in TWO orthogonal planes (longitudinal AND transverse) with associated synovial proliferation/Doppler.',
+        pins: [
+          { n: 1, x: 22, y: 16, name: 'Longitudinal View (A)', pearl: 'Shallow dip mimicking erosion if viewed alone.' },
+          { n: 2, x: 75, y: 16, name: 'Transverse View (B)', pearl: 'Smooth continuous bone cortex proves it is normal anatomy!' }
+        ] },
+      { src: 'assets/images/variants/var_flh_coaxial.jpg', title: 'Fibrolipomatous Hamartoma (Median Nerve)', mimic: 'Pathognomonic "Coaxial-Cable" Sign',
+        attr: 'Teh, J Ultrason 2012 (PMC4603238, CC-BY-NC)',
+        key: 'Rare benign hamartomatous overgrowth of fibrofatty tissue within the epineurium/perineurium of the median nerve. On short-axis US/MRI, enlarged hypoechoic nerve fascicles surrounded by bright echogenic fat create the unmistakable "coaxial-cable" appearance.',
+        pins: [{ n: 1, x: 37, y: 27, name: 'Enlarged Fascicles + Echogenic Fat', pearl: 'Classic coaxial-cable / spaghetti appearance — do NOT biopsy!' }] },
+      { src: 'assets/images/variants/var_thumb_ucl.jpg', title: 'Normal Thumb MCP UCL (MRI Reference)', mimic: 'Baseline for Skier’s Thumb / Stener',
+        attr: 'Vassa et al., Pol J Radiol 2020 (PMC7509702, CC-BY-NC)',
+        key: 'Coronal T2 FS MRI shows the taut, uniformly low-signal proper ulnar collateral ligament anchored firmly beneath the thin overlying adductor pollicis aponeurosis — the exact architecture mirrored on hockey-stick ultrasound.',
+        pins: [{ n: 1, x: 36, y: 78, name: 'Intact Proper UCL & Adductor Aponeurosis', pearl: 'No proximal retraction or fluid-filled gap.' }] }
+    ];
+
+    const CHECKLIST = [
+      { id: 'w1', title: '1. Median Nerve & Carpal Tunnel', detail: 'Trace from pronator quadratus → inlet (scaphoid–pisiform) → outlet (trapezium–hamate). Measure CSA, ΔCSA, WFR. Flag bifid median nerve / PMA!' },
+      { id: 'w2', title: '2. Guyon’s Canal (Zones I–III)', detail: 'Scan ulnar artery & nerve against pisiform and hook of hamate. Exclude ganglion cysts, hypothenar hammer aneurysm, or accessory ADM muscle.' },
+      { id: 'w3', title: '3. Dorsal Compartment I (De Quervain)', detail: 'Short-axis APL/EPB over radial styloid. Check retinaculum thickness, Doppler, AND presence of an intracompartmental fibrous septum.' },
+      { id: 'w4', title: '4. Compartments II–V (Lister’s Tubercle)', detail: 'Sweep ECRL/ECRB (II), EPL (III ulnar to Lister), EDC/EIP (IV — check for EDBM), and EDM (V over DRUJ). Check proximal/distal intersections.' },
+      { id: 'w5', title: '5. Compartment VI (ECU Dynamic)', detail: 'Scan in pronation, neutral, and supination/ulnar deviation. Confirm intact subsheath and absence of symptomatic snapping subluxation.' },
+      { id: 'w6', title: '6. Dorsal Scapholunate & Joint Recesses', detail: 'Check SLIL interval for occult dorsal ganglions. Apply light-touch Power Doppler across radiocarpal/midcarpal recesses (OMERACT 0–3).' },
+      { id: 'w7', title: '7. Digits: Flexor Pulleys & Extensor Hood', detail: 'Measure A1 pulley (>0.62 mm = trigger), perform dynamic flexion for triggering/bowstringing, check sagittal bands & DIP terminal extensor (mallet).' },
+      { id: 'w8', title: '8. Thumb MCP UCL & Crystal/Erosion Screen', detail: 'Static + dynamic valgus stress for Stener lesion ("yo-yo"). Confirm erosions in 2 planes & check hyaline cartilage for gout double-contour sign.' }
+    ];
+
+    // ==================== INLINE SVG DIAGRAMS (CLICK-TO-EXPAND) ====================
+    const DIAGRAMS = {
+      cts: `<svg viewBox="0 0 640 165" class="w-full min-w-[480px] h-auto"><g transform="translate(10,10)"><rect width="295" height="145" rx="8" fill="var(--card)" stroke="var(--border)"/><text x="147" y="22" text-anchor="middle" fill="var(--success)" font-size="12" font-weight="700">Normal Carpal Tunnel (Inlet)</text><path d="M55 68 Q147 40 240 68" fill="none" stroke="var(--primary)" stroke-width="5"/><ellipse cx="147" cy="76" rx="22" ry="12" fill="var(--warning)" opacity="0.85"/><text x="147" y="106" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">Median N. &lt;10 mm² · Honeycomb</text><text x="147" y="128" text-anchor="middle" fill="var(--success)" font-size="12" font-weight="600">ΔCSA &lt; 2 mm² · WFR &lt; 1.4</text></g><g transform="translate(330,10)"><rect width="295" height="145" rx="8" fill="var(--card)" stroke="var(--border)"/><text x="147" y="22" text-anchor="middle" fill="var(--error)" font-size="12" font-weight="700">Carpal Tunnel Syndrome (Notch Sign)</text><path d="M32 62 Q100 54 147 78 Q195 54 263 62" fill="none" stroke="var(--error)" stroke-width="14" stroke-linecap="round"/><rect x="135" y="42" width="24" height="58" rx="4" fill="var(--primary)" opacity="0.3" stroke="var(--primary)" stroke-dasharray="3 2"/><text x="147" y="128" text-anchor="middle" fill="var(--error)" font-size="12" font-weight="600">Proximal swelling ≥10–12 mm² + flat waist</text></g></svg>`,
+      dequervain: `<svg viewBox="0 0 640 160" class="w-full min-w-[480px] h-auto"><g transform="translate(10,10)"><rect width="295" height="140" rx="8" fill="var(--card)" stroke="var(--border)"/><text x="147" y="22" text-anchor="middle" fill="var(--success)" font-size="12" font-weight="700">Single Compartment (No Septum)</text><rect x="62" y="48" width="170" height="52" rx="22" fill="var(--secondary)" stroke="var(--primary)" stroke-width="3"/><circle cx="105" cy="74" r="14" fill="var(--warning)"/><circle cx="142" cy="74" r="14" fill="var(--warning)"/><circle cx="188" cy="74" r="11" fill="var(--primary)"/><text x="147" y="126" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">Single needle entry fills whole sheath</text></g><g transform="translate(330,10)"><rect width="295" height="140" rx="8" fill="var(--card)" stroke="var(--border)"/><text x="147" y="22" text-anchor="middle" fill="var(--error)" font-size="12" font-weight="700">Septated Compartment (40–60%!)</text><rect x="62" y="48" width="170" height="52" rx="22" fill="var(--secondary)" stroke="var(--error)" stroke-width="3"/><line x1="164" y1="48" x2="164" y2="100" stroke="var(--error)" stroke-width="5"/><circle cx="105" cy="74" r="14" fill="var(--warning)"/><circle cx="140" cy="74" r="12" fill="var(--warning)"/><circle cx="195" cy="74" r="11" fill="var(--error)"/><text x="147" y="126" text-anchor="middle" fill="var(--error)" font-size="12" font-weight="600">Must inject BOTH APL &amp; EPB compartments!</text></g></svg>`,
+      trigger: `<svg viewBox="0 0 640 155" class="w-full min-w-[480px] h-auto"><g transform="translate(10,10)"><rect width="295" height="135" rx="8" fill="var(--card)" stroke="var(--border)"/><text x="147" y="22" text-anchor="middle" fill="var(--success)" font-size="12" font-weight="700">Normal A1 Pulley (&lt;0.62 mm)</text><rect x="50" y="76" width="195" height="18" rx="4" fill="var(--primary)" opacity="0.7"/><rect x="115" y="64" width="65" height="8" rx="3" fill="var(--success)"/><text x="147" y="118" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">Smooth tendon gliding beneath thin A1</text></g><g transform="translate(330,10)"><rect width="295" height="135" rx="8" fill="var(--card)" stroke="var(--border)"/><text x="147" y="22" text-anchor="middle" fill="var(--error)" font-size="12" font-weight="700">Trigger Finger (A1 &gt;0.62 mm)</text><rect x="50" y="76" width="195" height="18" rx="4" fill="var(--primary)" opacity="0.7"/><circle cx="96" cy="76" r="14" fill="var(--warning)"/><rect x="115" y="54" width="65" height="18" rx="5" fill="var(--error)"/><text x="147" y="118" text-anchor="middle" fill="var(--error)" font-size="12" font-weight="600">Thick hypoechoic A1 catches swollen nodule</text></g></svg>`,
+      stener: `<svg viewBox="0 0 640 165" class="w-full min-w-[480px] h-auto"><g transform="translate(10,10)"><rect width="295" height="145" rx="8" fill="var(--card)" stroke="var(--border)"/><text x="147" y="22" text-anchor="middle" fill="var(--success)" font-size="12" font-weight="700">Non-Displaced UCL Tear (Cast/Splint)</text><rect x="48" y="88" width="90" height="28" rx="6" fill="var(--secondary)" stroke="var(--foreground)" stroke-width="1.5"/><rect x="155" y="88" width="90" height="28" rx="6" fill="var(--secondary)" stroke="var(--foreground)" stroke-width="1.5"/><line x1="115" y1="80" x2="180" y2="80" stroke="var(--warning)" stroke-width="6"/><line x1="80" y1="62" x2="215" y2="62" stroke="var(--primary)" stroke-width="3"/><text x="147" y="134" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">UCL stays DEEP to adductor aponeurosis</text></g><g transform="translate(330,10)"><rect width="295" height="145" rx="8" fill="var(--card)" stroke="var(--border)"/><text x="147" y="22" text-anchor="middle" fill="var(--error)" font-size="12" font-weight="700">Stener Lesion ("Yo-Yo on a String")</text><rect x="48" y="88" width="90" height="28" rx="6" fill="var(--secondary)" stroke="var(--foreground)" stroke-width="1.5"/><rect x="155" y="88" width="90" height="28" rx="6" fill="var(--secondary)" stroke="var(--foreground)" stroke-width="1.5"/><line x1="80" y1="74" x2="215" y2="56" stroke="var(--primary)" stroke-width="4"/><circle cx="102" cy="54" r="16" fill="var(--error)"/><text x="147" y="134" text-anchor="middle" fill="var(--error)" font-size="12" font-weight="600">Balled UCL superficial → SURGERY mandatory!</text></g></svg>`,
+      ganglion: `<svg viewBox="0 0 640 155" class="w-full min-w-[480px] h-auto"><g transform="translate(10,10)"><rect width="295" height="135" rx="8" fill="var(--card)" stroke="var(--border)"/><text x="147" y="22" text-anchor="middle" fill="var(--primary)" font-size="12" font-weight="700">Ganglion Cyst (Cystic · Avascular)</text><ellipse cx="147" cy="68" rx="44" ry="24" fill="#0c4a6e" stroke="var(--primary)" stroke-width="3"/><line x1="147" y1="92" x2="147" y2="108" stroke="var(--primary)" stroke-width="4"/><text x="147" y="124" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">Anechoic · No Doppler · Joint stalk</text></g><g transform="translate(330,10)"><rect width="295" height="135" rx="8" fill="var(--card)" stroke="var(--border)"/><text x="147" y="22" text-anchor="middle" fill="var(--error)" font-size="12" font-weight="700">GCTTS (Solid · Vascular Mimic)</text><ellipse cx="147" cy="68" rx="44" ry="24" fill="#475569" stroke="var(--error)" stroke-width="3"/><circle cx="132" cy="64" r="4" fill="#ef4444"/><circle cx="158" cy="72" r="5" fill="#ef4444"/><circle cx="145" cy="58" r="3" fill="#38bdf8"/><text x="147" y="124" text-anchor="middle" fill="var(--error)" font-size="12" font-weight="600">Internal Doppler · Fixed on dynamic glide</text></g></svg>`,
+      ra: `<svg viewBox="0 0 600 150" class="w-full min-w-[460px] h-auto"><g transform="translate(10,10)"><rect width="580" height="130" rx="8" fill="var(--card)" stroke="var(--border)"/><text x="290" y="22" text-anchor="middle" fill="var(--foreground)" font-size="13" font-weight="700">OMERACT Orthogonal Erosion Rule vs. Bare-Area Pitfall</text><text x="155" y="54" text-anchor="middle" fill="var(--success)" font-size="12" font-weight="700">Normal Bare Area</text><text x="155" y="76" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">Shallow dip on 1 plane only</text><text x="155" y="96" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">Smooth intact cortex floor</text><text x="425" y="54" text-anchor="middle" fill="var(--error)" font-size="12" font-weight="700">True Inflammatory Erosion</text><text x="425" y="76" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">Cortical break in BOTH planes</text><text x="425" y="96" text-anchor="middle" fill="var(--error)" font-size="12" font-weight="600">+ Synovial hypertrophy / PD flow</text></g></svg>`,
+      gout: `<svg viewBox="0 0 640 155" class="w-full min-w-[480px] h-auto"><g transform="translate(10,10)"><rect width="295" height="135" rx="8" fill="var(--card)" stroke="var(--border)"/><text x="147" y="22" text-anchor="middle" fill="var(--warning)" font-size="12" font-weight="700">Gout: "Double-Contour" Sign</text><path d="M55 92 Q147 64 240 92" fill="none" stroke="var(--foreground)" stroke-width="5"/><path d="M55 72 Q147 44 240 72" fill="none" stroke="var(--warning)" stroke-width="5"/><text x="147" y="122" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">MSU crystals sit ON cartilage surface</text></g><g transform="translate(330,10)"><rect width="295" height="135" rx="8" fill="var(--card)" stroke="var(--border)"/><text x="147" y="22" text-anchor="middle" fill="var(--primary)" font-size="12" font-weight="700">CPPD: Intracartilaginous Deposits</text><path d="M55 92 Q147 64 240 92" fill="none" stroke="var(--foreground)" stroke-width="5"/><circle cx="105" cy="68" r="4" fill="var(--primary)"/><circle cx="147" cy="60" r="4" fill="var(--primary)"/><circle cx="192" cy="68" r="4" fill="var(--primary)"/><text x="147" y="122" text-anchor="middle" fill="var(--primary)" font-size="12" font-weight="600">Echogenic dots/band INSIDE cartilage</text></g></svg>`,
+      ecu: `<svg viewBox="0 0 640 155" class="w-full min-w-[480px] h-auto"><g transform="translate(10,10)"><rect width="295" height="135" rx="8" fill="var(--card)" stroke="var(--border)"/><text x="147" y="22" text-anchor="middle" fill="var(--success)" font-size="12" font-weight="700">Normal ECU in Ulnar Groove</text><path d="M75 74 Q147 104 220 74" fill="none" stroke="var(--foreground)" stroke-width="3"/><ellipse cx="147" cy="70" rx="22" ry="12" fill="var(--primary)"/><path d="M90 66 Q147 46 205 66" fill="none" stroke="var(--success)" stroke-width="3"/><text x="147" y="122" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">Intact subsheath holds ECU centered</text></g><g transform="translate(330,10)"><rect width="295" height="135" rx="8" fill="var(--card)" stroke="var(--border)"/><text x="147" y="22" text-anchor="middle" fill="var(--error)" font-size="12" font-weight="700">Subsheath Tear &amp; Ulnar Subluxation</text><path d="M75 74 Q147 104 220 74" fill="none" stroke="var(--foreground)" stroke-width="3"/><ellipse cx="222" cy="64" rx="20" ry="11" fill="var(--error)"/><path d="M90 66 Q135 50 175 60" fill="none" stroke="var(--warning)" stroke-width="3" stroke-dasharray="4 3"/><text x="147" y="122" text-anchor="middle" fill="var(--error)" font-size="12" font-weight="600">Snaps ulnarly in supination + ulnar dev.</text></g></svg>`,
+      guyon: `<svg viewBox="0 0 600 145" class="w-full min-w-[460px] h-auto"><g transform="translate(10,10)"><rect width="580" height="125" rx="8" fill="var(--card)" stroke="var(--border)"/><text x="290" y="22" text-anchor="middle" fill="var(--foreground)" font-size="13" font-weight="700">Guyon’s Canal Anatomical Zones (Proximal → Distal)</text><rect x="30" y="42" width="160" height="62" rx="8" fill="var(--error)" opacity="0.22" stroke="var(--error)"/><text x="110" y="68" text-anchor="middle" fill="var(--foreground)" font-size="12" font-weight="700">Zone I (Proximal)</text><text x="110" y="88" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">Mixed: Motor + Sensory</text><rect x="210" y="42" width="160" height="62" rx="8" fill="var(--warning)" opacity="0.22" stroke="var(--warning)"/><text x="290" y="68" text-anchor="middle" fill="var(--foreground)" font-size="12" font-weight="700">Zone II (Hook Hamate)</text><text x="290" y="88" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">Deep: Pure Motor</text><rect x="390" y="42" width="160" height="62" rx="8" fill="var(--primary)" opacity="0.22" stroke="var(--primary)"/><text x="470" y="68" text-anchor="middle" fill="var(--foreground)" font-size="12" font-weight="700">Zone III (Superficial)</text><text x="470" y="88" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">Volar: Pure Sensory</text></g></svg>`
+    };
+
+    // ==================== 9 MULTIMODAL PATHOLOGY CARDS ====================
+    const PATHOLOGY = [
+      {
+        id: 'cts', cat: 'nerve', title: 'Carpal Tunnel Syndrome (CTS)', badge: 'Nerve & Tunnel',
+        definition: 'Compressive mononeuropathy of the median nerve within the osseofibrous carpal tunnel beneath the flexor retinaculum (transverse carpal ligament) — the most common entrapment neuropathy in the upper extremity.',
+        surgical: 'Always report: (1) Inlet CSA + ΔCSA + WFR (see calculator above), (2) Secondary space-occupying causes (ganglion, tenosynovitis, amyloid, aADM/palmaris), and (3) Critical pre-op variants — especially BIFID median nerve and persistent median artery (PMA) to avoid iatrogenic injury during endoscopic or US-guided release!',
+        pitfalls: 'In large asymptomatic individuals absolute CSA alone can falsely exceed 10 mm² — ΔCSA (≥2–4 mm²) and WFR (≥1.4) are markedly more specific.',
+        diagram: DIAGRAMS.cts,
+        modalities: [
+          { key: 'us', label: 'Ultrasound', src: 'assets/images/pathology/cts_us.jpg',
+            desc: 'Long-axis US (A) shows abrupt "notch sign" compression under the flexor retinaculum with proximal fusiform swelling. Short-axis US demonstrates enlarged hypoechoic median nerve at the inlet (B, scaphoid–pisiform) with loss of normal fascicular honeycomb pattern, tapering distally at the outlet (C).',
+            attr: 'Serhal et al., J Ultrason 2023 (PMC10668945, CC-BY-NC)',
+            pins: [{ n: 1, x: 10, y: 41, name: 'Retinacular Notch Sign (A)', pearl: 'Classic transition point from swollen proximal nerve to compressed tunnel segment.' },
+                   { n: 2, x: 22, y: 24, name: 'Proximal Swelling (A)', pearl: 'Often accompanied by perineural hyperemia on Doppler.' },
+                   { n: 3, x: 57, y: 29, name: 'Enlarged Inlet CSA (B)', pearl: 'Trace just inside the bright epineural rim.' }] },
+          { key: 'mri', label: 'MRI', src: 'assets/images/pathology/cts_mri.jpg',
+            desc: 'Sagittal T2 FS MRI confirms thickening of the flexor retinaculum, palmar bowing, proximal median nerve swelling with increased T2 signal intensity, and distal flattening inside the carpal tunnel. Ideal when mass lesions, prior failed release, or denervation muscle edema are suspected.',
+            attr: 'Vassa et al., Pol J Radiol 2020 (PMC7509702, CC-BY-NC)',
+            pins: [] },
+          { key: 'xray', label: 'X-ray', src: null, desc: 'No direct visualization of the median nerve; obtained to detect osseous causes (malunited distal radius fracture, lunate dislocation, osteophytes, or hook-of-hamate fracture).' },
+          { key: 'ct', label: 'CT', src: null, desc: 'Reserved for occult bony narrowing, carpal boss/fractures, or calcific deposits compressing the tunnel.' }
+        ]
+      },
+      {
+        id: 'dequervain', cat: 'tendon', title: 'De Quervain & Dorsal Extensor Tenosynovitis', badge: 'Tendons & Pulleys',
+        definition: 'Stenosing tenosynovitis affecting the abductor pollicis longus (APL) and extensor pollicis brevis (EPB) tendons inside the 1st dorsal extensor compartment beneath the thickened extensor retinaculum at the radial styloid.',
+        surgical: 'MUST actively search for and report an INTRACOMPARTMENTAL FIBROUS SEPTUM dividing APL from EPB (present in ~40–60% of symptomatic wrists!). Missing a septum is the #1 cause of failed steroid injection — US-guided injection must target BOTH subcompartments.',
+        pitfalls: 'Do not confuse De Quervain (radial styloid level, Comp. I) with Proximal Intersection Syndrome (~4–5 cm more proximal where Comp. I crosses over Comp. II) or superficial radial nerve neuritis (Wartenberg’s syndrome).',
+        diagram: DIAGRAMS.dequervain,
+        modalities: [
+          { key: 'us', label: 'US + Doppler', src: 'assets/images/pathology/dq_ext_us.jpg',
+            desc: 'High-resolution US pattern of dorsal extensor tenosynovitis (exemplified in Comp. II): circumferential hypoechoic synovial sheath thickening/effusion wrapping the tendons on long (A) and short (B) axes with vivid intrasynovial Power Doppler hyperemia (C). Apply the same criteria to Comp. I for De Quervain.',
+            attr: 'Sahu et al., J Ultrason 2023 (PMC10668937, CC-BY-NC)', pins: [] },
+          { key: 'mri', label: 'MRI (De Quervain)', src: 'assets/images/pathology/dq_mri.jpg',
+            desc: 'Axial T2 FS MRI sharply demonstrates distended high-signal fluid enveloping the APL and EPB tendons in the 1st dorsal compartment over the radial styloid, with thickened retinaculum and adjacent soft-tissue edema.',
+            attr: 'Vassa et al., Pol J Radiol 2020 (PMC7509702, CC-BY-NC)',
+            pins: [{ n: 1, x: 19, y: 34, name: '1st Compartment Fluid & Thickening', pearl: 'Look for a thin dark vertical line between APL and EPB = intracompartmental septum!' }] },
+          { key: 'mri2', label: 'MRI (Intersection Mimic)', src: 'assets/images/pathology/intersect_mri.jpg',
+            desc: 'Key differential! Distal intersection syndrome shows focal peritendinous fluid and tenosynovitis exactly where EPL (Comp. III) crosses over ECRL/ECRB (Comp. II) distal to Lister’s tubercle.',
+            attr: 'Vassa et al., Pol J Radiol 2020 (PMC7509702, CC-BY-NC)', pins: [] },
+          { key: 'xray', label: 'X-ray', src: null, desc: 'Usually normal; excludes thumb CMC (1st CMC) osteoarthritis or radial styloid bone spurs/fractures.' }
+        ]
+      },
+      {
+        id: 'trigger', cat: 'tendon', title: 'Trigger Finger (A1 Pulley) & Flexor Bowstringing', badge: 'Tendons & Pulleys',
+        definition: 'Stenosing tenosynovitis at the A1 annular pulley (volar MCP level) producing a size mismatch between the thickened, fibrotic pulley and swollen flexor tendon — resulting in painful clicking, catching, or locking.',
+        surgical: 'US confirms A1 pulley thickening (>0.62 mm), localizes any associated volar ganglion cyst, guides precision steroid injection into the sheath triangle, and supports minimally invasive US-guided percutaneous A1 release while visualizing both digital neurovascular bundles.',
+        pitfalls: 'In climbers/athletes with volar proximal phalanx pain, check A2/A4 pulleys for rupture using dynamic resisted flexion: increased tendon-to-bone distance (>1–2 mm) = bowstringing!',
+        diagram: DIAGRAMS.trigger,
+        modalities: [
+          { key: 'us', label: 'US (A1 Level)', src: 'assets/images/pathology/trig_us.jpg',
+            desc: 'Extended field-of-view longitudinal US over the volar MCP joint highlights the exact A1 pulley level — here showing a tiny associated volar pulley ganglion cyst sitting directly superficial to the flexor tendons. In trigger finger, A1 appears diffusely hypoechoic and thickened (>0.62 mm).',
+            attr: 'Teh, J Ultrason 2012 (PMC4603238, CC-BY-NC)', pins: [] },
+          { key: 'mri', label: 'MRI (Trigger Thumb)', src: 'assets/images/pathology/trig_mri.jpg',
+            desc: 'Axial T2 FS MRI demonstrates thickened, edematous A1 pulley surrounding a swollen flexor pollicis longus tendon with peritendinous fluid at the thumb MCP joint.',
+            attr: 'Vassa et al., Pol J Radiol 2020 (PMC7509702, CC-BY-NC)', pins: [] },
+          { key: 'mri2', label: 'MRI (Bowstringing)', src: 'assets/images/pathology/bowstring_mri.jpg',
+            desc: 'Sagittal T2 FS MRI demonstrates classic volar bowstringing of the flexor tendons away from the proximal/middle phalangeal cortex secondary to A2 pulley rupture.',
+            attr: 'Vassa et al., Pol J Radiol 2020 (PMC7509702, CC-BY-NC)', pins: [] },
+          { key: 'xray', label: 'X-ray', src: null, desc: 'Normal in idiopathic trigger finger; rules out volar plate avulsion, sesamoid fracture, or MCP osteoarthritis.' }
+        ]
+      },
+      {
+        id: 'stener', cat: 'ligament', title: 'Thumb UCL Tear & Stener Lesion', badge: 'Ligaments & Trauma',
+        definition: 'Hyperabduction injury (skier’s/gamekeeper’s thumb) rupturing the ulnar collateral ligament (UCL) of the thumb MCP joint. A Stener lesion occurs when the torn proximal UCL stump flips superficial to the adductor pollicis aponeurosis — physically blocking healing.',
+        surgical: 'CRITICAL distinction: non-displaced UCL tears heal with thumb spica immobilization, whereas a STENER LESION MANDATES SURGICAL REPAIR! Report exact location (distal avulsion vs. mid-substance), presence of bony avulsion, and relation to adductor aponeurosis.',
+        pitfalls: 'Dynamic passive IP flexion helps confirm the adductor aponeurosis sliding back-and-forth beneath a retracted, immobile Stener stump!',
+        diagram: DIAGRAMS.stener,
+        modalities: [
+          { key: 'us', label: 'US ("Yo-Yo" Sign)', src: 'assets/images/pathology/stener_us.jpg',
+            desc: 'Side-by-side long-axis ultrasound: Panel A shows the classic STENER lesion — a round, hypoechoic balled-up retracted UCL stump ("yo-yo", arrows) sitting superficial to the thin echogenic adductor aponeurosis ("string", arrowheads). Panel B shows a non-displaced UCL tear deep to the aponeurosis (*).',
+            attr: 'Lark et al., Hand (N Y) 2016 (PMC5480664, CC-BY-NC)',
+            pins: [{ n: 1, x: 14, y: 20, name: 'Balled-Up UCL Stump ("Yo-Yo")', pearl: 'Lies proximal to MCP head, superficial to aponeurosis = Stener!' },
+                   { n: 2, x: 26, y: 20, name: 'Adductor Aponeurosis ("String")', pearl: 'Physical barrier preventing tendon-to-bone healing.' },
+                   { n: 3, x: 80, y: 31, name: 'Non-Displaced UCL (Panel B)', pearl: 'Remains deep to aponeurosis → amenable to casting.' }] },
+          { key: 'mri', label: 'MRI (Stener)', src: 'assets/images/pathology/stener_mri.jpg',
+            desc: 'Coronal T1 and T2 FS MRI confirm complete distal UCL avulsion with proximal retraction and "yo-yo" mass draped superficial to the taut adductor aponeurosis.',
+            attr: 'Vassa et al., Pol J Radiol 2020 (PMC7509702, CC-BY-NC)', pins: [] },
+          { key: 'mri2', label: 'MRI (Bony Avulsion)', src: 'assets/images/pathology/ucl_mri.jpg',
+            desc: 'Always assess for a small osseous avulsion fragment at the ulnar base of the thumb proximal phalanx — displacement >2 mm or articular rotation favors surgery.',
+            attr: 'Vassa et al., Pol J Radiol 2020 (PMC7509702, CC-BY-NC)', pins: [] },
+          { key: 'xray', label: 'X-ray', src: null, desc: 'Perform FIRST before stress maneuvers! Excludes large displaced ulnar proximal phalanx avulsion fracture (avoids iatrogenic displacement during dynamic valgus stress).' }
+        ]
+      },
+      {
+        id: 'masses', cat: 'mass', title: 'Ganglion Cyst vs. Giant Cell Tumor (GCTTS)', badge: 'Masses',
+        definition: 'The two commonest soft-tissue masses of the hand/wrist: Ganglion cysts (#1) are benign mucin-filled synovial/capsule outpouchings (most commonly dorsal SLIL), whereas GCTTS (#2) is a benign solid tenosynovial proliferation (localized PVNS), most often volar along the radial three digits.',
+        surgical: 'Ganglions are managed conservatively or aspirated; GCTTS requires meticulous surgical excision under magnification to minimize recurrence (up to 45% if incompletely excised). Flag neurovascular encasement and tendon involvement!',
+        pitfalls: 'Thick proteinaceous ganglions can contain low-level internal echoes mimicking a solid mass — ALWAYS turn on Color Doppler AND perform gentle probe compression + dynamic tendon gliding (GCTTS has internal vessels and does NOT glide with the tendon).',
+        diagram: DIAGRAMS.ganglion,
+        modalities: [
+          { key: 'us_gang', label: 'US (Ganglion)', src: 'assets/images/pathology/gang_us.jpg',
+            desc: 'Transverse dorsal wrist US demonstrates a well-circumscribed, anechoic, avascular ganglion cyst with posterior acoustic enhancement perched directly over the scapholunate ligament (between Scaphoid S and Lunate L).',
+            attr: 'Teh, J Ultrason 2012 (PMC4603238, CC-BY-NC)', pins: [] },
+          { key: 'us_gctts', label: 'US (GCTTS)', src: 'assets/images/pathology/gctts_us.jpg',
+            desc: 'Solid, lobulated, well-demarcated hypoechoic mass hugging the ring finger flexor tendon sheath. Key differentiator vs. ganglion: internal vascularity on Color Doppler and non-gliding attachment to the sheath during dynamic flexion.',
+            attr: 'Teh, J Ultrason 2012 (PMC4603238, CC-BY-NC)',
+            pins: [{ n: 1, x: 41, y: 31, name: 'Solid Hypoechoic GCTTS Mass', pearl: 'Test internal Color Doppler flow + dynamic tendon independence!' }] },
+          { key: 'mri', label: 'MRI (GCTTS)', src: 'assets/images/pathology/gctts_mri.jpg',
+            desc: 'Axial T2 FS MRI demonstrates classic intermediate-to-low T2 signal intensity (due to hemosiderin deposition!) hugging the flexor tendon sheath — blooming on GRE sequences is pathognomonic.',
+            attr: 'Teh, J Ultrason 2012 (PMC4603238, CC-BY-NC)', pins: [] },
+          { key: 'xray', label: 'X-ray', src: null, desc: 'Normal for ganglions; chronic GCTTS occasionally causes smooth extrinsic cortical pressure scalloping on the adjacent phalanx.' }
+        ]
+      },
+      {
+        id: 'ra', cat: 'arthropathy', title: 'Rheumatoid Arthritis (Synovitis & Erosions)', badge: 'Arthropathy',
+        definition: 'Chronic symmetric autoimmune polyarthritis targeting synovium of MCP, PIP, radiocarpal, and midcarpal joints — producing pannus hypertrophy, hyperemia, tenosynovitis, and marginal cortical erosions.',
+        surgical: 'US detects active synovitis and early cortical erosions far earlier than radiographs! Grade Power Doppler activity per OMERACT (0–3) to monitor biologic/DMARD treatment response.',
+        pitfalls: 'ALWAYS apply light probe pressure on Power Doppler (excess pressure obliterates true hyperemia!), and confirm erosions in TWO orthogonal planes to exclude the normal 2nd MC bare-area dip.',
+        diagram: DIAGRAMS.ra,
+        modalities: [
+          { key: 'xray', label: 'X-ray', src: 'assets/images/pathology/ra_xray.jpg',
+            desc: 'Classic AP hand radiograph demonstrating symmetric MCP joint space narrowing, periarticular osteopenia, carpal crowding/ankylosis (*), and radiocarpal narrowing/erosions (arrows).',
+            attr: 'Sahu et al., J Ultrason 2023 (PMC10668937, CC-BY-NC)',
+            pins: [{ n: 1, x: 62, y: 24, name: 'MCP Narrowing & Osteopenia', pearl: 'Symmetric MCP/PIP distribution spares DIP joints.' },
+                   { n: 2, x: 64, y: 72, name: 'Carpal Crowding (*)', pearl: 'Pansynovial destruction of midcarpal/radiocarpal rows.' }] },
+          { key: 'us_pd', label: 'US (OMERACT 0–3)', src: 'assets/images/pathology/ra_pd_us.jpg',
+            desc: 'Long-axis wrist Power Doppler synovitis grading panel: Grade 0 (no flow), Grade 1 (single-vessel signal), Grade 2 (confluent ≤50% area), and Grade 3 (confluent >50% of synovial area — active flare!).',
+            attr: 'Sahu et al., J Ultrason 2023 (PMC10668937, CC-BY-NC)',
+            pins: [{ n: 1, x: 32, y: 16, name: 'Grade 0/1 Panel A', pearl: 'Minimal signal.' },
+                   { n: 2, x: 79, y: 25, name: 'Grade 1 (B)', pearl: 'Isolated single vessel.' },
+                   { n: 3, x: 33, y: 74, name: 'Grade 2 (C)', pearl: 'Confluent ≤50%.' },
+                   { n: 4, x: 73, y: 70, name: 'Grade 3 (D)', pearl: 'Marked hyperemia >50% area.' }] },
+          { key: 'us_er', label: 'US (Erosions)', src: 'assets/images/pathology/ra_erosion_us.jpg',
+            desc: 'Orthogonal MCP ultrasound confirms a true intra-articular cortical discontinuity present in BOTH longitudinal (A) and transverse (B) planes.',
+            attr: 'Sahu et al., J Ultrason 2023 (PMC10668937, CC-BY-NC)', pins: [] },
+          { key: 'mri', label: 'MRI', src: 'assets/images/pathology/ra_mri.jpg',
+            desc: 'Contrast-enhanced T1 FS MRI uniquely depicts bone marrow edema (osteitis — strongest predictor of future erosion!) alongside enhancing synovitis and carpal erosions.',
+            attr: 'Sahu et al., J Ultrason 2023 (PMC10668937, CC-BY-NC)', pins: [] }
+        ]
+      },
+      {
+        id: 'gout', cat: 'arthropathy', title: 'Gout (Double-Contour Sign, Tophi & DECT)', badge: 'Arthropathy',
+        definition: 'Crystal arthropathy driven by deposition of monosodium urate (MSU) crystals onto the superficial hyaline cartilage, synovium, tendons, and periarticular soft tissues — causing acute flares and chronic punched-out erosions with overhanging edges.',
+        surgical: 'High-resolution US (double-contour sign, snowstorm effusion, tophi) and Dual-Energy CT (DECT) allow confident non-invasive diagnosis when joint aspiration is impractical or equivocal.',
+        pitfalls: 'Distinguish Gout DOUBLE-CONTOUR (echogenic band ON the superficial cartilage surface) from CPPD (echogenic crystal puncta/band WITHIN the mid-substance of hyaline cartilage or TFCC).',
+        diagram: DIAGRAMS.gout,
+        modalities: [
+          { key: 'us_dc', label: 'US (Double-Contour)', src: 'assets/images/pathology/gout_dc_us.jpg',
+            desc: 'Pathognomonic "double-contour" sign: bright irregular echogenic line of MSU crystals (arrowheads) paralleling the deeper bony cortex (arrows) across the anechoic hyaline cartilage (*). Panel B shows superimposed Power Doppler synovitis during acute flare.',
+            attr: 'Sahu et al., J Ultrason 2023 (PMC10668937, CC-BY-NC)',
+            pins: [{ n: 1, x: 27, y: 42, name: 'Superficial MSU Crystal Band', pearl: 'Pathognomonic double-contour sign ON cartilage surface.' },
+                   { n: 2, x: 27, y: 56, name: 'Subjacent Bone Cortex', pearl: 'Normal deep parallel echogenic line.' },
+                   { n: 3, x: 85, y: 29, name: 'Acute Synovitis + PD (B)', pearl: 'Active crystal-driven hyperemia.' }] },
+          { key: 'us_w', label: 'US (Wrist Erosion)', src: 'assets/images/pathology/gout_wrist_us.jpg',
+            desc: 'Long-axis wrist US demonstrates a large overhanging radial erosion (arrow) abutting an echogenic heterogeneous tophus (*) with intense Power Doppler flare (B).',
+            attr: 'Sahu et al., J Ultrason 2023 (PMC10668937, CC-BY-NC)',
+            pins: [{ n: 1, x: 35, y: 32, name: 'Heterogeneous Tophus (*)', pearl: '"Sugar-lump" echotexture with peripheral halo.' },
+                   { n: 2, x: 27, y: 62, name: 'Overhanging Radial Erosion', pearl: 'Sharp margin characteristic of chronic gout.' }] },
+          { key: 'xray', label: 'X-ray', src: 'assets/images/pathology/gout_xray.jpg',
+            desc: 'Classic juxta-articular punched-out erosions with overhanging sclerotic edges and adjacent dense soft-tissue tophi, relatively preserving joint space until late disease.',
+            attr: 'Girish et al., Arthritis 2013 (PMC3621383, CC-BY 3.0)',
+            pins: [{ n: 1, x: 21, y: 44, name: 'Calcified Tophus & Erosion', pearl: 'Overhanging "rat-bite" cortical edge.' },
+                   { n: 2, x: 78, y: 29, name: 'Juxta-Articular Erosion', pearl: 'Joint space relatively preserved early.' }] },
+          { key: 'dect', label: 'DECT (Hand)', src: 'assets/images/pathology/gout_dect.jpg',
+            desc: 'Dual-energy CT (DECT) 3D hand reconstruction selectively color-codes monosodium urate (MSU) crystal deposits in GREEN around affected MCP/PIP joints and extensor tendons.',
+            attr: 'Girish et al., Arthritis 2013 (PMC3621383, CC-BY 3.0)', pins: [] },
+          { key: 'mri', label: 'MRI', src: 'assets/images/pathology/gout_mri.jpg',
+            desc: 'T1-weighted MRI reveals well-defined juxta-articular hypointense erosions bordered by intermediate-to-low signal tophi.',
+            attr: 'Sahu et al., J Ultrason 2023 (PMC10668937, CC-BY-NC)', pins: [] }
+        ]
+      },
+      {
+        id: 'ecu', cat: 'tendon', title: 'ECU Subluxation & Tenosynovitis (Comp. VI)', badge: 'Tendons & Pulleys',
+        definition: 'Disruption of the extensor carpi ulnaris (ECU) fibro-osseous subsheath (common in tennis, golf, and rugby players) permitting painful ulnar/volar snapping subluxation out of the ulnar groove during forearm supination and ulnar deviation, often accompanied by tenosynovitis or longitudinal split tears.',
+        surgical: 'Report whether subluxation is symptomatic vs. asymptomatic constitutional (always compare contralateral side!), percentage outside the groove, subsheath stripping (false sheath), and concomitant longitudinal split tear.',
+        pitfalls: 'MRI performed only in pronation may look COMPLETELY NORMAL — always perform dynamic ultrasound (pronation → supination + ulnar deviation) or dual-position MRI!',
+        diagram: DIAGRAMS.ecu,
+        modalities: [
+          { key: 'us', label: 'US + Doppler', src: 'assets/images/pathology/ecu_us.jpg',
+            desc: 'Longitudinal grayscale (A) and short-axis Power Doppler (B) US images confirm marked anechoic ECU tendon sheath distension with peritendinous inflammatory hyperemia.',
+            attr: 'Campbell et al., Br J Sports Med 2013 (PMC3812850, CC-BY-NC)', pins: [] },
+          { key: 'mri', label: 'MRI (Subluxation)', src: 'assets/images/pathology/ecu_mri.jpg',
+            desc: 'Axial T2 FS MRI following acute subsheath injury demonstrates the ECU tendon (white arrow) completely subluxed ulnar/volar out of the empty bony ulnar groove (black arrow) with fluid-filled sheath.',
+            attr: 'Campbell et al., Br J Sports Med 2013 (PMC3812850, CC-BY-NC)',
+            pins: [{ n: 1, x: 17, y: 25, name: 'Subluxed ECU Tendon', pearl: 'Displaced outside the bony ulnar groove margin.' },
+                   { n: 2, x: 34, y: 29, name: 'Empty Ulnar Groove / Torn Subsheath', pearl: 'Always test dynamically in supination on US!' }] },
+          { key: 'us_pd', label: 'US (Short-Axis PD)', src: 'assets/images/pathology/ecu_pd_us.jpg',
+            desc: 'Short-axis grayscale and Power Doppler US showing focal sheath thickening, fluid halo, and active Doppler signal wrapping ECU.',
+            attr: 'Sahu et al., J Ultrason 2023 (PMC10668937, CC-BY-NC)', pins: [] },
+          { key: 'xray', label: 'X-ray', src: null, desc: 'Normal for ECU subluxation/tenosynovitis; excludes ulnar styloid nonunion or DRUJ arthritis.' }
+        ]
+      },
+      {
+        id: 'guyon', cat: 'nerve', title: 'Guyon’s Canal Syndrome (Ulnar Neuropathy)', badge: 'Nerve & Tunnel',
+        definition: 'Compression of the ulnar nerve within Guyon’s canal (bounded by pisiform, hook of hamate, and volar carpal ligament). Localizes clinically into Zone I (mixed motor + sensory), Zone II (pure deep motor), or Zone III (pure superficial sensory).',
+        surgical: 'Ganglion cysts arising from the pisotriquetral or hamate joints are the #1 space-occupying cause! Also rule out hypothenar hammer syndrome (ulnar artery thrombosis/pseudoaneurysm on Doppler!) before any surgical intervention or aspiration.',
+        pitfalls: 'Do NOT mistake a normal accessory abductor digiti minimi (aADM) muscle for a soft-tissue tumor — verify pennate muscle architecture and dynamic contraction!',
+        diagram: DIAGRAMS.guyon,
+        modalities: [
+          { key: 'us', label: 'US + Color Doppler', src: 'assets/images/pathology/guyon_us.jpg',
+            desc: 'Axial (A) and longitudinal (B) Color Doppler US reveal a well-defined anechoic avascular ganglion cyst directly compressing the ulnar nerve (UN) and bowing/displacing the patent ulnar artery (UA) anteriorly — Doppler is mandatory to exclude ulnar artery pseudoaneurysm!',
+            attr: 'Saran et al., Diagnostics 2025 (PMC11899079, CC-BY 4.0)',
+            pins: [{ n: 1, x: 44, y: 34, name: 'Avascular Ganglion Cyst', pearl: 'Zero internal Doppler flow excludes pseudoaneurysm.' },
+                   { n: 2, x: 57, y: 25, name: 'Displaced Ulnar Artery (Color Doppler)', pearl: 'Safeguard vessel during any US-guided aspiration.' },
+                   { n: 3, x: 66, y: 36, name: 'Compressed Ulnar Nerve (UN)', pearl: 'Determine Zone I vs. II vs. III relative to hook of hamate.' }] },
+          { key: 'mri', label: 'MRI', src: 'assets/images/pathology/guyon_mri.jpg',
+            desc: 'Axial and coronal T2 FS MRI precisely map the hyperintense ganglion cyst, trace its neck to the pisotriquetral/triquetrohamate joint, and detect intrinsic hand muscle denervation edema.',
+            attr: 'Saran et al., Diagnostics 2025 (PMC11899079, CC-BY 4.0)', pins: [] },
+          { key: 'ct', label: 'CT', src: null, desc: 'Gold standard for suspected hook-of-hamate fracture (classic cause of Zone II motor neuropathy in golfers/baseball players).' },
+          { key: 'xray', label: 'X-ray', src: null, desc: 'Add carpal tunnel view if hook-of-hamate fracture or pisiform calcification is suspected.' }
+        ]
+      }
+    ];
+
+    const CASES = [
+      { id: 'wcase1', src: 'assets/images/variants/var_bifid_pma.jpg', isPath: false,
+        title: 'Case 1 · 42yo Female, Pre-Op Carpal Tunnel US',
+        stem: 'Pre-procedural transverse US shows two oval nerve trunks separated by a bright Doppler-positive vessel inside the carpal tunnel. Best reporting action?',
+        options: [
+          'Report a single large median nerve and measure the larger trunk only.',
+          'Diagnose a median nerve schwannoma with hypervascularity.',
+          'Report a bifid median nerve with a persistent median artery (PMA) and sum both trunk CSAs.',
+          'Recommend blind percutaneous release directly along the midline.'
+        ],
+        correct: 2,
+        explanation: 'High bifurcation creates a bifid median nerve, frequently accompanied by a PMA. Reporting this prevents devastating vascular injury during release and ensures accurate CTS grading (sum both trunks).',
+        pearl: 'Dictation pearl: "Bifid median nerve with patent persistent median artery between trunks — alert surgeon prior to carpal tunnel release."',
+        pins: VARIANTS[0].pins },
+      { id: 'wcase2', src: 'assets/images/pathology/stener_us.jpg', isPath: true,
+        title: 'Case 2 · 31yo Skier, Acute Thumb Valgus Injury',
+        stem: 'Long-axis US of the ulnar thumb MCP joint (Panel A) shows a round hypoechoic mass proximal to the metacarpal head lying superficial to a thin echogenic band. Management implication?',
+        options: [
+          'Non-displaced UCL sprain — treat with buddy taping.',
+          'Stener lesion ("yo-yo on a string") — interposed adductor aponeurosis blocks healing; SURGICAL repair mandatory.',
+          'A1 pulley trigger thumb — perform steroid injection.',
+          'Normal bare-area depression — reassure patient.'
+        ],
+        correct: 1,
+        explanation: 'Classic Stener lesion: the retracted balled-up UCL stump ("yo-yo") lies superficial to the adductor aponeurosis ("string"), preventing ligament-to-bone healing without surgery.',
+        pearl: 'Dictation pearl: "Complete thumb UCL tear with proximal stump displaced superficial to adductor aponeurosis — Stener lesion; surgical referral recommended."',
+        pins: PATHOLOGY[3].modalities[0].pins },
+      { id: 'wcase3', src: 'assets/images/pathology/gout_dc_us.jpg', isPath: true,
+        title: 'Case 3 · 58yo Male, Acute Monoarthritis',
+        stem: 'High-resolution US shows an irregular echogenic line running strictly ON the superficial surface of the anechoic hyaline cartilage, paralleling the bone cortex. Diagnosis?',
+        options: [
+          'CPPD (pseudogout) intracartilaginous chondrocalcinosis.',
+          'Rheumatoid arthritis bare-area erosion.',
+          'Gout — classic "double-contour" sign from MSU crystal deposition.',
+          'Normal cartilage interface artifact only.'
+        ],
+        correct: 2,
+        explanation: 'MSU crystals coat the SUPERFICIAL cartilage margin ("double-contour" sign in gout), whereas CPPD crystals deposit INSIDE the mid-substance of hyaline cartilage.',
+        pearl: 'Dictation pearl: "Superficial hyperechoic band paralleling bony cortex over hyaline cartilage (double-contour sign), specific for monosodium urate crystal deposition / gout."',
+        pins: PATHOLOGY[6].modalities[0].pins },
+      { id: 'wcase4', src: 'assets/images/pathology/guyon_us.jpg', isPath: true,
+        title: 'Case 4 · 36yo Cyclist, Ring & Little Finger Paresthesia',
+        stem: 'Color Doppler US of Guyon’s canal shows an anechoic, avascular mass bowing a patent red/blue pulsatile vessel anteriorly. Why was Color Doppler MANDATORY here?',
+        options: [
+          'To measure median nerve cross-sectional area.',
+          'To exclude a ulnar artery pseudoaneurysm (hypothenar hammer syndrome) before aspiration or surgery.',
+          'To grade OMERACT synovitis.',
+          'To locate the 1st-compartment septum.'
+        ],
+        correct: 1,
+        explanation: 'An anechoic lesion adjacent to the ulnar artery inside Guyon’s canal can mimic a benign ganglion cyst; Color Doppler excludes hypothenar hammer pseudoaneurysm/thrombosis and guides safe intervention.',
+        pearl: 'Dictation pearl: "Avascular ganglion cyst compressing ulnar nerve inside Guyon’s canal; patent displaced ulnar artery verified on Color Doppler."',
+        pins: PATHOLOGY[8].modalities[0].pins },
+      { id: 'wcase5', src: 'assets/images/pathology/gctts_us.jpg', isPath: true,
+        title: 'Case 5 · 40yo Female, Firm Painless Volar Finger Mass',
+        stem: 'Solid, lobulated hypoechoic mass abutting the ring-finger flexor tendon sheath. Which two dynamic/Doppler US features distinguish GCTTS from a complex ganglion cyst?',
+        options: [
+          'Posterior acoustic enhancement and compressibility.',
+          'Internal Color Doppler vascularity and failure to glide with the flexor tendon dynamically.',
+          'Double-contour sign and overhanging erosion.',
+          'Anisotropy clearing on probe heel-toe.'
+        ],
+        correct: 1,
+        explanation: 'Unlike avascular ganglions, GCTTS is a solid vascular tumor arising from the tendon sheath (not tendon substance), so it shows internal Doppler signal and stays fixed during dynamic tendon gliding.',
+        pearl: 'Dictation pearl: "Solid lobulated hypoechoic mass with internal vascularity fixed to the flexor sheath — compatible with GCTTS; MRI recommended for surgical extent."',
+        pins: PATHOLOGY[4].modalities[1].pins },
+      { id: 'wcase6', src: 'assets/images/pathology/ecu_mri.jpg', isPath: true,
+        title: 'Case 6 · 25yo Tennis Player, Ulnar-Sided Wrist Snapping',
+        stem: 'Axial T2 FS MRI shows the tendon sitting outside an empty dorsal ulnar groove. What maneuver on Ultrasound reliably unmasks this pathology when neutral MRI looks normal?',
+        options: [
+          'Passive thumb IP flexion.',
+          'Dynamic forearm pronation → supination with ulnar deviation.',
+          'Finkelstein radial styloid compression.',
+          'Valgus stress on thumb MCP.'
+        ],
+        correct: 1,
+        explanation: 'Dynamic ultrasound during active/passive forearm rotation from pronation into supination with ulnar deviation directly visualizes ECU subsheath failure and snapping tendon subluxation out of the ulnar groove.',
+        pearl: 'Dictation pearl: "Dynamic ulnar subluxation of ECU tendon out of the ulnar groove in supination/ulnar deviation consistent with subsheath tear."',
+        pins: PATHOLOGY[7].modalities[1].pins }
+    ];
+
+    const RESOURCES = [
+      { cat: 'Guidelines & Atlas', title: 'ESSR Wrist & Hand Ultrasound Guidelines', author: 'European Society of Skeletal Radiology', url: 'https://essr.org/subcommittees/ultrasound/', desc: 'Standardized technical guidelines for systematic wrist, hand, and digit MSK ultrasound.' },
+      { cat: 'Guidelines & Atlas', title: 'Wrist Anatomy, Instability & Fractures', author: 'The Radiology Assistant', url: 'https://radiologyassistant.nl/musculoskeletal/wrist', desc: 'Visual reference for carpal arcs, scapholunate instability, and multimodal wrist correlation.' },
+      { cat: 'Guidelines & Atlas', title: 'US-Guided Joint & Sheath Injections', author: 'The Radiology Assistant', url: 'https://radiologyassistant.nl/musculoskeletal/ultrasound/us-guided-injection-of-joints', desc: 'Practical step-by-step ultrasound-guided approaches for radiocarpal, DRUJ, and tendon sheaths.' },
+      { cat: 'PMC Review', title: 'High-Resolution US & MRI in Inflammatory Arthritis (PMC10668937)', author: 'Sahu et al., J Ultrason 2023', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC10668937/', desc: 'Comprehensive pictorial review: OMERACT PD 0–3, erosions, bare-area pitfall, gout double-contour, CPPD.' },
+      { cat: 'PMC Review', title: 'Upper Extremity Nerve US & MRI (PMC10668945)', author: 'Serhal et al., J Ultrason 2023', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC10668945/', desc: '24 MHz nerve ultrasound: CTS, ΔCSA/WFR, bifid median nerve, persistent median artery, and post-op findings.' },
+      { cat: 'PMC Review', title: 'Ultrasound of Soft Tissue Masses of the Hand (PMC4603238)', author: 'Teh, J Ultrason 2012', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC4603238/', desc: 'Classic pictorial review: dorsal/A1/DIP ganglions, GCTTS, fibrolipomatous hamartoma, vascular lesions.' },
+      { cat: 'PMC Review', title: 'Guyon’s Canal: Anatomy & Pathology (PMC11899079)', author: 'Saran et al., Diagnostics 2025', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC11899079/', desc: 'Probe-paired US sweep, Zone I–III map, ganglion cysts, aADM variant, and hypothenar hammer Doppler.' },
+      { cat: 'PMC Review', title: 'Sports-Related ECU Pathology (PMC3812850)', author: 'Campbell et al., Br J Sports Med 2013', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC3812850/', desc: 'Dynamic ECU pronation/supination US, subsheath rupture patterns, and MRI split tears.' },
+      { cat: 'PMC Review', title: 'Imaging Appearances in Gout (PMC3621383)', author: 'Girish et al., Arthritis 2013', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC3621383/', desc: 'Multimodal X-ray, US double-contour/tophi, 3D DECT MSU crystal mapping, and MRI.' },
+      { cat: 'PMC Review', title: 'MRI of the Wrist and Hand (PMC7509702)', author: 'Vassa et al., Pol J Radiol 2020', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC7509702/', desc: '38-figure anatomic & pathologic MRI correlate: De Quervain, pulleys, bowstringing, Stener, and variants.' }
+    ];
+
+    // ==================== STATE & SHARED HELPERS ====================
+    let globalLabels = true, stackPlane = 'volar', stackIdx = 0, stackShowLabels = true;
+    let selectedComp = '1', currentPathCat = 'all', activeModality = {}, cardPinState = {}, checkedSet = new Set(), quizAnswers = {};
+    let lbCurrent = { src: '', title: '', sub: '', footer: '', pins: [], isPath: false, showPins: true, zoom: 1, invert: false };
+
+    function applyTheme(t) {
+      const l = t === 'light';
+      document.documentElement.classList.toggle('light', l);
+      document.getElementById('themeIcon').textContent = l ? '🌙' : '☀️';
+      document.getElementById('themeText').textContent = l ? 'Dark' : 'Light';
+    }
+    function toggleTheme() {
+      const next = document.documentElement.classList.contains('light') ? 'dark' : 'light';
+      applyTheme(next); try { localStorage.setItem('atlas-theme', next); } catch (e) {}
+    }
+    (function() { let s = 'dark'; try { s = localStorage.getItem('atlas-theme') || 'dark'; } catch (e) {} applyTheme(s); })();
+
+    function switchTab(id) {
+      document.querySelectorAll('.tab-panel').forEach(el => el.classList.add('hidden'));
+      document.getElementById('tab-' + id).classList.remove('hidden');
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === id));
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    function toggleGlobalLabels() {
+      globalLabels = !globalLabels; stackShowLabels = globalLabels; cardPinState = {};
+      document.getElementById('globalLabelsText').textContent = globalLabels ? 'Labels: ON' : 'Labels: OFF';
+      document.getElementById('globalLabelsDot').className = 'w-2 h-2 rounded-full ' + (globalLabels ? 'bg-[var(--success)]' : 'bg-[var(--muted-foreground)]');
+      renderStack(); renderVariants(); renderPathology(currentPathCat);
+    }
+    function renderPinsHTML(scope, pins, show, isPath) {
+      if (!show || !pins || !pins.length) return '';
+      return pins.map(p => `<button type="button" class="pin-btn ${isPath ? 'path-pin' : ''}" style="left:${p.x}%; top:${p.y}%;" data-scope="${scope}" data-pin="${p.n}" onclick="event.stopPropagation(); focusPin('${scope}', ${p.n})" title="${p.name}">${p.n}</button>`).join('');
+    }
+    function focusPin(scope, n) {
+      document.querySelectorAll(`.pin-btn[data-scope="${scope}"]`).forEach(el => el.classList.toggle('active', Number(el.dataset.pin) === n));
+      document.querySelectorAll(`.lm-item[data-scope="${scope}"]`).forEach(el => {
+        const hit = Number(el.dataset.pin) === n;
+        el.classList.toggle('border-[var(--primary)]', hit);
+        el.classList.toggle('bg-[var(--secondary)]', hit);
+      });
+    }
+
+    // Lightbox
+    function openLightbox(cfg) {
+      lbCurrent = { ...cfg, showPins: cfg.showPins !== undefined ? cfg.showPins : globalLabels, zoom: 1, invert: false };
+      document.getElementById('lbTitle').textContent = lbCurrent.title;
+      document.getElementById('lbSub').textContent = lbCurrent.sub || '';
+      document.getElementById('lbImg').src = lbCurrent.src;
+      document.getElementById('lbBright').value = 100; document.getElementById('lbContrast').value = 100;
+      document.getElementById('lbFooter').innerHTML = lbCurrent.footer || '';
+      updateLbUI(); document.getElementById('lightbox').classList.add('open'); document.body.style.overflow = 'hidden';
+    }
+    function closeLightbox() { document.getElementById('lightbox').classList.remove('open'); document.body.style.overflow = ''; }
+    function updateLbFilter() {
+      const b = document.getElementById('lbBright').value, c = document.getElementById('lbContrast').value;
+      document.getElementById('lbImg').style.filter = `brightness(${b}%) contrast(${c}%)${lbCurrent.invert ? ' invert(1)' : ''}`;
+    }
+    function setLbZoom(z) { document.getElementById('lightboxStage').style.width = z === 1 ? 'min(92vw, 760px)' : `${Math.round(z * 760)}px`; }
+    function resetLb() { document.getElementById('lbBright').value = 100; document.getElementById('lbContrast').value = 100; lbCurrent.invert = false; setLbZoom(1); updateLbFilter(); }
+    function updateLbUI() {
+      document.getElementById('lbPinLayer').innerHTML = renderPinsHTML('lb', lbCurrent.pins, lbCurrent.showPins, lbCurrent.isPath);
+      document.getElementById('lbPinsBtn').textContent = lbCurrent.showPins ? 'Labels: ON' : 'Labels: OFF';
+      updateLbFilter();
+    }
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') closeLightbox();
+      if (document.activeElement === document.getElementById('dicomViewport') && !document.getElementById('tab-anatomy').classList.contains('hidden')) {
+        if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); stepSlice(1); }
+        if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); stepSlice(-1); }
+      }
+    });
+
+    // Stacks
+    function selectStack(p) {
+      stackPlane = p; stackIdx = 0;
+      document.querySelectorAll('.stack-btn').forEach(b => {
+        b.className = b.dataset.stack === p
+          ? 'stack-btn px-3 py-1.5 rounded-lg text-xs font-semibold border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer'
+          : 'stack-btn px-3 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)] bg-[var(--secondary)] text-[var(--foreground)] cursor-pointer';
+      });
+      renderStack();
+    }
+    function goSlice(i) { const a = STACKS[stackPlane]; stackIdx = Math.max(0, Math.min(a.length - 1, i)); renderStack(); }
+    function stepSlice(d) { goSlice(stackIdx + d); }
+    function applyDicomWL() { document.getElementById('dicomImg').style.filter = `brightness(${document.getElementById('dicomBright').value}%) contrast(${document.getElementById('dicomContrast').value}%)`; }
+    function resetDicomWL() { document.getElementById('dicomBright').value = 100; document.getElementById('dicomContrast').value = 100; applyDicomWL(); }
+    function openDicomLightbox() { const s = STACKS[stackPlane][stackIdx]; openLightbox({ src: s.src, title: s.title, sub: `${s.seq} · ${s.level}`, footer: `${s.desc}<br/><span style="opacity:0.75">Source: ${s.attr}</span>`, pins: s.pins, isPath: false, showPins: stackShowLabels }); }
+    function renderStack() {
+      const a = STACKS[stackPlane], s = a[stackIdx];
+      document.getElementById('sliceSlider').max = a.length - 1; document.getElementById('sliceSlider').value = stackIdx;
+      document.getElementById('dicomImg').src = s.src;
+      document.getElementById('hudTopLeft').textContent = `${stackPlane.toUpperCase()} · ${s.seq}`;
+      document.getElementById('hudTopRight').textContent = `SLICE ${stackIdx + 1} / ${a.length}`;
+      document.getElementById('hudLevel').textContent = s.level;
+      document.getElementById('dicomPinLayer').innerHTML = renderPinsHTML('dicom', s.pins, stackShowLabels, false);
+      document.getElementById('stackLabelToggle').textContent = stackShowLabels ? 'Hide Labels' : 'Show Labels';
+      document.getElementById('dicomAttr').textContent = `Source: ${s.attr}`;
+      document.getElementById('sliceBadge').textContent = s.level;
+      document.getElementById('sliceSeq').textContent = s.seq;
+      document.getElementById('sliceTitle').textContent = s.title;
+      document.getElementById('sliceDesc').textContent = s.desc;
+      document.getElementById('sliceLandmarks').innerHTML = s.pins.map(pin => `<li class="lm-item p-2.5 rounded-lg border border-[var(--border)] hover:bg-[var(--secondary)]/60 cursor-pointer text-xs" data-scope="dicom" data-pin="${pin.n}" onclick="focusPin('dicom', ${pin.n})"><div class="flex items-start gap-2"><span class="shrink-0 w-5 h-5 rounded-full bg-[var(--primary)] text-[var(--primary-foreground)] font-bold flex items-center justify-center text-xs">${pin.n}</span><div><div class="font-semibold">${pin.name}</div><div class="text-[var(--muted-foreground)] mt-0.5 leading-snug">${pin.pearl}</div></div></div></li>`).join('');
+      applyDicomWL();
+    }
+    document.getElementById('dicomViewport').addEventListener('wheel', e => { e.preventDefault(); if (Math.abs(e.deltaY) >= 4) stepSlice(e.deltaY > 0 ? 1 : -1); }, { passive: false });
+
+    // Dorsal Compartments
+    function renderCompartments() {
+      document.getElementById('compBoxes').innerHTML = COMPARTMENTS.map(c => {
+        const active = c.id === selectedComp;
+        return `<g class="comp-btn" onclick="selectedComp='${c.id}'; renderCompartments();">
+          <rect x="${c.x}" y="22" width="${c.w}" height="62" rx="10" fill="${c.color}" fill-opacity="${active ? '0.92' : '0.42'}" stroke="${active ? 'var(--foreground)' : 'var(--border)'}" stroke-width="${active ? '2.5' : '1.5'}" />
+          <text x="${c.x + c.w/2}" y="48" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="700">Comp. ${c.label}</text>
+          <text x="${c.x + c.w/2}" y="68" text-anchor="middle" fill="#ffffff" font-size="12">${c.tendons.split(' ')[0]}</text>
+        </g>`;
+      }).join('');
+      const c = COMPARTMENTS.find(x => x.id === selectedComp);
+      document.getElementById('compDetail').innerHTML = `
+        <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full" style="background:${c.color}"></span><strong class="text-sm">Compartment ${c.label} — ${c.tendons}</strong></div>
+        <div><strong>Bony Landmark:</strong> <span class="text-[var(--muted-foreground)]">${c.landmark}</span></div>
+        <div><strong class="text-[var(--warning)]">Key Pathology / Variant:</strong> <span class="text-[var(--muted-foreground)]">${c.path}</span></div>`;
+    }
+
+    // Variants
+    function openVariantLightbox(i) { const v = VARIANTS[i]; openLightbox({ src: v.src, title: v.title, sub: v.mimic, footer: `${v.key}<br/><span style="opacity:0.75">Source: ${v.attr}</span>`, pins: v.pins, isPath: false, showPins: cardPinState['var_'+i] !== undefined ? cardPinState['var_'+i] : globalLabels }); }
+    function renderVariants() {
+      document.getElementById('variantsGrid').innerHTML = VARIANTS.map((v, i) => {
+        const show = cardPinState['var_'+i] !== undefined ? cardPinState['var_'+i] : globalLabels, sc = 'var_'+i;
+        return `<article class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3 flex flex-col">
+          <div class="flex items-start justify-between gap-2"><div><h3 class="text-sm font-bold">${v.title}</h3><span class="inline-block mt-1 px-2 py-0.5 rounded-full text-xs font-medium bg-[var(--warning)]/15 text-[var(--warning)] border border-[var(--warning)]/30">${v.mimic}</span></div><button onclick="cardPinState['${sc}']=!(cardPinState['${sc}']!==undefined?cardPinState['${sc}']:globalLabels); renderVariants();" class="shrink-0 px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--secondary)] text-xs cursor-pointer">${show ? 'Hide' : 'Labels'}</button></div>
+          <div class="pacs-frame max-w-[460px] w-full mx-auto cursor-zoom-in" onclick="openVariantLightbox(${i})"><img src="${v.src}" alt="${v.title}" loading="lazy" /><div class="pin-layer">${renderPinsHTML(sc, v.pins, show, false)}</div><button type="button" onclick="event.stopPropagation(); openVariantLightbox(${i})" class="zoom-badge">🔍 Zoom</button></div>
+          <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">${v.key}</p>
+          <ul class="space-y-1">${v.pins.map(p => `<li class="lm-item text-xs p-2 rounded border border-[var(--border)]/70 cursor-pointer hover:bg-[var(--secondary)]/60" data-scope="${sc}" data-pin="${p.n}" onclick="focusPin('${sc}', ${p.n})"><strong class="text-[var(--primary)]">#${p.n} ${p.name}:</strong> <span class="text-[var(--muted-foreground)]">${p.pearl}</span></li>`).join('')}</ul>
+          <div class="text-xs text-[var(--muted-foreground)] mt-auto pt-1 border-t border-[var(--border)]/50">Source: ${v.attr}</div>
+        </article>`;
+      }).join('');
+    }
+
+    // Checklist
+    function renderChecklist() {
+      document.getElementById('checklistItems').innerHTML = CHECKLIST.map(it => {
+        const done = checkedSet.has(it.id);
+        return `<label class="flex items-start gap-3 p-3 rounded-xl border ${done ? 'border-[var(--success)]/60 bg-[var(--success)]/10' : 'border-[var(--border)] bg-[var(--secondary)]/30'} cursor-pointer"><input type="checkbox" ${done ? 'checked' : ''} onchange="if(checkedSet.has('${it.id}')) checkedSet.delete('${it.id}'); else checkedSet.add('${it.id}'); renderChecklist();" class="mt-0.5 w-4 h-4 accent-[var(--success)] shrink-0" /><div class="text-xs leading-relaxed"><div class="font-semibold ${done ? 'line-through opacity-75' : ''}">${it.title}</div><div class="text-[var(--muted-foreground)] mt-0.5">${it.detail}</div></div></label>`;
+      }).join('');
+      document.getElementById('checklistBar').style.width = `${Math.round(checkedSet.size / CHECKLIST.length * 100)}%`;
+      document.getElementById('checklistProgressText').textContent = `${checkedSet.size} / ${CHECKLIST.length} scanned`;
+    }
+    function copyReportTemplate() {
+      const btn = document.getElementById('copyReportBtn');
+      const ok = () => { btn.textContent = 'Copied ✓'; setTimeout(() => btn.textContent = 'Copy Template', 1600); };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(document.getElementById('reportTemplate').textContent).then(ok).catch(() => {});
+    }
+
+    // CTS Calculator
+    function updateCtsCalc() {
+      const f = parseFloat(document.getElementById('inputForearm').value);
+      const i = parseFloat(document.getElementById('inputInlet').value);
+      const delta = i - f, wfr = i / f;
+      document.getElementById('valForearm').textContent = `${f.toFixed(1)} mm²`;
+      document.getElementById('valInlet').textContent = `${i.toFixed(1)} mm²`;
+      let sev = 'NORMAL', cls = 'bg-[var(--success)]/15 text-[var(--success)] border-[var(--success)]/40';
+      if (i > 15 || wfr >= 2.0) { sev = 'SEVERE CTS'; cls = 'bg-[var(--error)]/15 text-[var(--error)] border-[var(--error)]/40'; }
+      else if (i >= 13 || wfr >= 1.6) { sev = 'MODERATE CTS'; cls = 'bg-[var(--warning)]/15 text-[var(--warning)] border-[var(--warning)]/40'; }
+      else if (i >= 10 || delta >= 2 || wfr >= 1.4) { sev = 'MILD CTS'; cls = 'bg-[var(--warning)]/15 text-[var(--warning)] border-[var(--warning)]/40'; }
+      const b = document.getElementById('ctsBadge'); b.textContent = sev; b.className = `px-3 py-1 rounded-full text-xs font-bold border ${cls}`;
+      document.getElementById('ctsSummary').innerHTML = `ΔCSA = <strong>${delta.toFixed(1)} mm²</strong> (abnormal ≥2–4 mm²) · Wrist-to-Forearm Ratio <strong>WFR = ${wfr.toFixed(2)}</strong> (abnormal ≥1.4). <span class="text-[var(--muted-foreground)]">Always check for bifid median nerve / PMA and correlate clinically with electrodiagnostics.</span>`;
+    }
+
+    // Pathology
+    function filterPath(cat) {
+      currentPathCat = cat;
+      document.querySelectorAll('.pf-btn').forEach(b => b.className = b.dataset.cat === cat
+        ? 'pf-btn px-3 py-1.5 rounded-full text-xs font-semibold border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer'
+        : 'pf-btn px-3 py-1.5 rounded-full text-xs font-semibold border border-[var(--border)] bg-[var(--secondary)] text-[var(--foreground)] cursor-pointer');
+      document.getElementById('ctsCalcCard').classList.toggle('hidden', cat !== 'all' && cat !== 'nerve');
+      renderPathology(cat);
+    }
+    function openPathLightbox(pid, mk) {
+      const p = PATHOLOGY.find(x => x.id === pid), m = p.modalities.find(x => x.key === mk);
+      if (!m || !m.src) return;
+      openLightbox({ src: m.src, title: `${p.title} — ${m.label}`, sub: p.badge, footer: `${m.desc}<br/><span style="opacity:0.75">Source: ${m.attr || ''}</span>`, pins: m.pins || [], isPath: true, showPins: cardPinState[`${pid}_${mk}`] !== undefined ? cardPinState[`${pid}_${mk}`] : globalLabels });
+    }
+    function renderPathology(cat) {
+      const list = cat === 'all' ? PATHOLOGY : PATHOLOGY.filter(p => p.cat === cat);
+      document.getElementById('pathologyList').innerHTML = list.map(p => {
+        const def = p.modalities.find(m => m.src) || p.modalities[0];
+        const m = p.modalities.find(x => x.key === (activeModality[p.id] || def.key)) || def;
+        const sc = `${p.id}_${m.key}`, show = cardPinState[sc] !== undefined ? cardPinState[sc] : globalLabels;
+        const tabs = p.modalities.map(mod => `<button type="button" onclick="activeModality['${p.id}']='${mod.key}'; renderPathology(currentPathCat);" class="px-3 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer ${mod.key===m.key ? 'border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)]' : 'border-[var(--border)] bg-[var(--secondary)] text-[var(--foreground)]'}">${mod.label}${mod.src?' ●':''}</button>`).join('');
+        const media = m.src ? `
+          <div class="space-y-2">
+            <div class="pacs-frame cursor-zoom-in" onclick="openPathLightbox('${p.id}','${m.key}')"><img src="${m.src}" alt="${p.title} on ${m.label}" loading="lazy" /><div class="pin-layer">${renderPinsHTML(sc, m.pins || [], show, true)}</div><button type="button" onclick="event.stopPropagation(); openPathLightbox('${p.id}','${m.key}')" class="zoom-badge">🔍 Zoom</button></div>
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--muted-foreground)]"><span>Source: ${m.attr}</span>${(m.pins&&m.pins.length)?`<button onclick="cardPinState['${sc}']=!(cardPinState['${sc}']!==undefined?cardPinState['${sc}']:globalLabels); renderPathology(currentPathCat);" class="px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--secondary)] text-[var(--foreground)] font-medium cursor-pointer">${show?'Hide Pins':'Show Pins'}</button>`:''}</div>
+            <div class="p-3 rounded-lg bg-[var(--secondary)] border border-[var(--border)] text-xs leading-relaxed"><strong class="text-[var(--primary)]">${m.label} Appearance:</strong> <span class="text-[var(--foreground)]/90">${m.desc}</span></div>
+            ${(m.pins&&m.pins.length)?`<ul class="space-y-1">${m.pins.map(pin=>`<li class="lm-item text-xs p-2 rounded border border-[var(--border)]/70 cursor-pointer hover:bg-[var(--secondary)]/60" data-scope="${sc}" data-pin="${pin.n}" onclick="focusPin('${sc}',${pin.n})"><strong class="text-[var(--error)]">#${pin.n} ${pin.name}:</strong> <span class="text-[var(--muted-foreground)]">${pin.pearl}</span></li>`).join('')}</ul>`:''}
+          </div>` : `<div class="p-5 rounded-xl bg-[var(--secondary)]/70 border border-dashed border-[var(--border)] text-xs leading-relaxed space-y-1.5"><div class="font-bold">${m.label} — Role &amp; Limitations</div><p class="text-[var(--muted-foreground)]">${m.desc}</p><p class="text-[var(--primary)] font-medium pt-1">Select a modality marked ● above to inspect clinical imaging.</p></div>`;
+        return `<article class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-4">
+          <div class="space-y-2 border-b border-[var(--border)]/60 pb-3">
+            <div class="flex flex-wrap items-center gap-2"><span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-[var(--error)]/15 text-[var(--error)] border border-[var(--error)]/30">${p.badge}</span><h3 class="text-base font-bold">${p.title}</h3></div>
+            <div class="p-3 rounded-lg bg-[var(--secondary)]/55 border border-[var(--border)] text-xs leading-relaxed"><strong>Definition:</strong> <span class="text-[var(--muted-foreground)]">${p.definition}</span></div>
+          </div>
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+            <div class="lg:col-span-7 space-y-3"><div class="flex flex-wrap items-center gap-1.5"><span class="text-xs font-semibold text-[var(--muted-foreground)] mr-1">Modality:</span>${tabs}</div>${media}</div>
+            <div class="lg:col-span-5 space-y-3 text-xs leading-relaxed">
+              <div class="p-3 rounded-lg bg-[var(--secondary)] border border-[var(--border)]"><strong>Clinical / Interventional Relevance:</strong><div class="text-[var(--muted-foreground)] mt-1">${p.surgical}</div></div>
+              <div class="p-3 rounded-lg bg-[var(--warning)]/10 border border-[var(--warning)]/30"><strong class="text-[var(--warning)]">Pitfall to Avoid:</strong><div class="text-[var(--muted-foreground)] mt-1">${p.pitfalls}</div></div>
+              <details class="diagram-drawer rounded-xl border border-[var(--border)] bg-[var(--secondary)]/40 overflow-hidden"><summary class="px-3.5 py-2.5 cursor-pointer flex items-center justify-between gap-2 font-semibold text-xs hover:bg-[var(--secondary)]"><span>📐 Expand Illustrative Diagram</span><span class="text-[var(--primary)]">Toggle ▾</span></summary><div class="p-3 border-t border-[var(--border)] overflow-x-auto bg-[var(--background)]">${p.diagram}</div></details>
+            </div>
+          </div>
+        </article>`;
+      }).join('');
+    }
+
+    // Cases
+    function openCaseLightbox(i) { const c = CASES[i], rev = quizAnswers[c.id] !== undefined; openLightbox({ src: c.src, title: c.title, sub: rev ? 'Revealed' : 'Unlabelled Unknown', footer: rev ? `${c.explanation}<br/><span style="color:#38bdf8">${c.pearl}</span>` : 'Commit to an answer first.', pins: c.pins, isPath: c.isPath, showPins: rev }); }
+    function renderCases() {
+      let score = 0;
+      document.getElementById('casesList').innerHTML = CASES.map((c, i) => {
+        const ans = quizAnswers[c.id], rev = ans !== undefined; if (ans === c.correct) score++;
+        return `<article class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3 flex flex-col">
+          <div class="flex items-start justify-between gap-2"><h3 class="text-sm font-bold">${c.title}</h3><span class="shrink-0 px-2 py-0.5 rounded-full text-xs font-semibold ${!rev?'bg-[var(--secondary)] text-[var(--muted-foreground)]':(ans===c.correct?'bg-[var(--success)]/15 text-[var(--success)]':'bg-[var(--error)]/15 text-[var(--error)]')}">${!rev?'Unlabelled':(ans===c.correct?'Correct ✓':(ans==='revealed'?'Revealed':'Review'))}</span></div>
+          <div class="pacs-frame max-w-[460px] w-full mx-auto cursor-zoom-in" onclick="openCaseLightbox(${i})"><img src="${c.src}" alt="${c.title}" loading="lazy" /><div class="pin-layer">${renderPinsHTML(c.id, c.pins, rev, c.isPath)}</div><button type="button" onclick="event.stopPropagation(); openCaseLightbox(${i})" class="zoom-badge">🔍 Zoom</button></div>
+          <p class="text-xs leading-relaxed">${c.stem}</p>
+          <div class="space-y-1.5">${c.options.map((opt, idx) => { let cls = 'border-[var(--border)] bg-[var(--secondary)]/40 hover:bg-[var(--secondary)]'; if (rev) { if (idx===c.correct) cls='border-[var(--success)] bg-[var(--success)]/15 font-semibold'; else if (idx===ans) cls='border-[var(--error)] bg-[var(--error)]/15'; else cls='border-[var(--border)]/50 opacity-60'; } return `<button type="button" ${rev?'disabled':''} onclick="quizAnswers['${c.id}']=${idx}; renderCases();" class="w-full text-left p-2.5 rounded-lg border text-xs leading-snug ${rev?'cursor-default':'cursor-pointer'} ${cls}"><strong>${String.fromCharCode(65+idx)}.</strong> ${opt}</button>`; }).join('')}</div>
+          ${!rev ? `<button onclick="quizAnswers['${c.id}']='revealed'; renderCases();" class="mt-auto self-start px-3 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)] bg-[var(--secondary)] cursor-pointer">Reveal Labels &amp; Answer</button>` : `<div class="p-3 rounded-lg bg-[var(--secondary)] border border-[var(--border)] text-xs space-y-1.5 leading-relaxed mt-auto"><div><strong>Explanation:</strong> <span class="text-[var(--muted-foreground)]">${c.explanation}</span></div><div class="text-[var(--primary)] font-medium">${c.pearl}</div></div>`}
+        </article>`;
+      }).join('');
+      document.getElementById('quizScoreText').textContent = `Score: ${score} / ${CASES.length}`;
+      document.getElementById('caseBadge').textContent = `${score}/${CASES.length}`;
+    }
+
+    // Resources
+    function filterResources(cat) {
+      document.querySelectorAll('.rf-btn').forEach(b => b.className = b.dataset.rcat === cat
+        ? 'rf-btn px-3 py-1.5 rounded-full text-xs font-semibold border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer'
+        : 'rf-btn px-3 py-1.5 rounded-full text-xs font-semibold border border-[var(--border)] bg-[var(--secondary)] text-[var(--foreground)] cursor-pointer');
+      const list = cat === 'all' ? RESOURCES : RESOURCES.filter(r => r.cat === cat);
+      document.getElementById('resourcesGrid').innerHTML = list.map(r => `<a href="${r.url}" target="_blank" rel="noopener noreferrer" class="block bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] rounded-xl p-4 space-y-1.5 transition-colors"><div class="flex items-center justify-between gap-2"><span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-[var(--secondary)] border border-[var(--border)]">${r.cat}</span><span class="text-xs text-[var(--link)] font-medium">Open ↗</span></div><h3 class="text-sm font-bold">${r.title}</h3><div class="text-xs text-[var(--muted-foreground)]">${r.author}</div><p class="text-xs text-[var(--muted-foreground)] leading-relaxed pt-0.5">${r.desc}</p></a>`).join('');
+    }
+
+    renderStack(); renderCompartments(); renderVariants(); renderChecklist(); updateCtsCalc(); renderPathology('all'); renderCases(); filterResources('all');
+  </script>
+</body>
+</html>
