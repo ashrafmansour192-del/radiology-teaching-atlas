@@ -7,15 +7,15 @@ Interactive, specialist-level **multi-system radiology teaching atlas** designed
 
 | Series | Module | Direct Link | Status |
 | :--- | :--- | :--- | :--- |
-| **Series 01** | **MRI Shoulder (v2.0)** | [Open MRI Shoulder](https://ashrafmansour192-del.github.io/radiology-teaching-atlas/shoulder/) | Live (41 high-res images) |
+| **Series 01** | **MRI Shoulder (v3.0)** | [Open MRI Shoulder](https://ashrafmansour192-del.github.io/radiology-teaching-atlas/shoulder/) | Live (143 images: 116 3T DICOM + 27 clinical) |
 | **Series 02** | **Wrist, Hand & Fingers Ultrasound** | [Open Wrist, Hand & Fingers US](https://ashrafmansour192-del.github.io/radiology-teaching-atlas/wrist-hand-us/) | Live (45 high-res images) |
 | **Series 03–06** | MRI Knee · Spine · Neuro · Body / Abdomen | Coming soon via the same Hub | Roadmap |
 
 ## Architecture & Core Features
 - **Single Master Hub (`/`):** Shared dark/light PACS theme (`localStorage` key `atlas-theme`), top module-switcher strip across live modules, and roadmap cards for upcoming systems.
-- **High-Resolution External Asset Libraries:** Peer-reviewed, open-access clinical images stored cleanly under `shoulder/assets/images/` (41 JPEGs) and `wrist-hand-us/assets/images/` (45 JPEGs). Zero AI-generated fake scans.
-- **Scrollable DICOM-Like / Cine Sweep Viewers (Tab 1):** Sequential multi-plane / multi-zone normal anatomy stacks with mouse-wheel scrolling, range scrubber, Prev/Next & arrow-key navigation, W/L brightness/contrast controls, dynamic per-slice SVG pins, and **Labels ON/OFF**.
-- **Full-Screen PACS / US Lightbox:** Click any clinical image (or `🔍 Zoom`) for full-screen review with **Brightness / Contrast**, **Invert**, **1× / 1.5× / 2× zoom**, and toggleable pins.
+- **High-Resolution External Asset Libraries:** Peer-reviewed, open-access clinical images stored cleanly under `shoulder/assets/images/` (143 JPEGs: 116 continuous 3T DICOM slices + 27 clinical figures) and `wrist-hand-us/assets/images/` (45 JPEGs). Zero AI-generated fake scans.
+- **Continuous Multi-Slice 3T DICOM & Cine Viewers (Tab 1):** True single-patient multi-slice MRI volumes in Series 01 (and cine sweeps in Series 02) with mouse-wheel accumulator scrolling, **Scroll vs. W/L pointer drag**, **6 fps Cine loop**, range scrubber, Prev/Next & arrow-key/`Space` navigation, **1× / 1.5× / 2× zoom**, **Invert**, PACS edge orientation markers, **quick-jump anatomical pills**, keyframe-interpolated tracking pins, and **Labels ON/OFF**.
+- **Full-Screen PACS / US Lightbox:** Click any clinical image (or `🔍 Full-Screen` / `🔍 Zoom`) for full-screen review with **Brightness / Contrast**, **Invert**, **1× / 1.5× / 2× zoom**, and toggleable pins.
 - **Multimodal Pathology Cards (Tab 3):** Structured **Definition**, interactive modality tabs (**X-ray · CT / DECT · MRI/MRA · Ultrasound / Power Doppler**) with modality-linked descriptions, grading tables, and **click-to-expand inline SVG diagrams**.
 - **Interactive Diagnostic Tools & Unlabelled Cases:** Copyable reporting templates, calculators (e.g., Median Nerve CSA & WFR in Series 02), interactive anatomical SVG maps, 6 unlabelled case challenges per module, and curated external references.
 
@@ -23,10 +23,15 @@ Interactive, specialist-level **multi-system radiology teaching atlas** designed
 
 ## Module Highlights
 
-### Series 01 — MRI Shoulder (v2.0) · `shoulder/`
-- **Axial (5 slices, Sup → Inf)**, **Oblique Coronal (5 slices, Ant → Post)**, and **Oblique Sagittal (4 slices, Med → Lat)** normal anatomy stacks.
+### Series 01 — MRI Shoulder (v3.0) · `shoulder/`
+- **5 continuous single-patient 3T DICOM volumes (116 slices total)** in true radiological PACS orientation (`Left = R, Right = L` for axial/coronal; `S/I/A/P` for sagittal), with global per-volume window/level normalization, preloaded slice cache, quick-jump pills, **Scroll vs. W/L drag**, **6 fps Cine**, **Zoom (1×/1.5×/2×)**, **Invert**, and keyframe-interpolated 3D tracking pins:
+  - **Axial PD FS** (28 slices, Right shoulder, 3T Siemens Prisma, `Sup → Inf`)
+  - **Axial T1 FS MRA** (26 slices, Left shoulder, 3T Siemens Skyra, `Sup → Inf`)
+  - **Oblique Coronal PD FS** (21 slices, Left shoulder, 3T GE MR750w, `Ant → Post`)
+  - **Oblique Coronal T2 FS** (23 slices, Left shoulder, 3T Siemens Skyra, `Ant → Post`)
+  - **Oblique Sagittal T1 Y-View** (18 slices, Right shoulder, 3T Siemens Skyra, `Med → Lat`)
 - Normal variants & pitfalls (Buford complex, sublabral foramen/recess, bare area, humeral head flattening, Assaki tubercle, LHBT pulley).
-- Multimodal pathology: Bankart / Bony Bankart, True Hill-Sachs Impaction, full-thickness supraspinatus tear, Goutallier 0–4, subscapularis/LHBT pulley, ALPSA, HAGL, SLAP, adhesive capsulitis, AC joint pathology, and spinoglenoid paralabral cyst.
+- Multimodal pathology (27 clinical pathology/variant figures): Bankart / Bony Bankart, True Hill-Sachs Impaction, full-thickness supraspinatus tear, Goutallier 0–4, subscapularis/LHBT pulley, ALPSA, HAGL, SLAP, adhesive capsulitis, AC joint pathology, and spinoglenoid paralabral cyst.
 
 ### Series 02 — Wrist, Hand & Fingers Ultrasound · `wrist-hand-us/`
 - ESSR probe setup & anisotropy collapsible guide, **Volar Wrist (4 slices)**, **Dorsal Wrist (4 slices)**, and **Finger / Thumb (4 slices)** sweep viewer.
@@ -37,9 +42,10 @@ Interactive, specialist-level **multi-system radiology teaching atlas** designed
 ---
 
 ## Open-Access Image Attributions
-All clinical images are sourced from open-access, peer-reviewed PubMed Central articles under Creative Commons / Open Access licenses, credited individually beneath every viewport:
+All clinical images are sourced from open-access, peer-reviewed PubMed Central articles and open clinical MRI datasets under Creative Commons / Open Access licenses, credited individually beneath every viewport:
 
 ### Series 01 — MRI Shoulder (`shoulder/assets/images/`)
+0. **Akinci D’Antonoli T, et al.** *TotalSegmentator MRI Dataset v300 (3T Multi-Vendor Clinical Shoulder Volumes).* Radiology. 2025. [Zenodo 10.5281/zenodo.22688334](https://doi.org/10.5281/zenodo.22688334) (CC-BY 4.0)
 1. **Kadi R, Milants A, Shahabpour M.** *Shoulder Anatomy and Normal Variants.* J Belg Soc Radiol. 2017. [PMC6251069](https://pmc.ncbi.nlm.nih.gov/articles/PMC6251069/) (CC-BY 4.0)
 2. **Ashir A, et al.** *Magnetic resonance imaging of the shoulder.* Pol J Radiol. 2020. [PMC7509696](https://pmc.ncbi.nlm.nih.gov/articles/PMC7509696/) (CC-BY-NC)
 3. **Yubran AP, et al.** *Rotator cuff tear patterns: MRI appearance and its surgical relevance.* Insights Imaging. 2024. [PMC10899560](https://pmc.ncbi.nlm.nih.gov/articles/PMC10899560/) (CC-BY 4.0)
