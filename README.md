@@ -7,14 +7,14 @@ Interactive, specialist-level **multi-system radiology teaching atlas** designed
 
 | Series | Module | Direct Link | Status |
 | :--- | :--- | :--- | :--- |
-| **Series 01** | **MRI Shoulder (v3.0)** | [Open MRI Shoulder](https://ashrafmansour192-del.github.io/radiology-teaching-atlas/shoulder/) | Live (143 images: 116 3T DICOM + 27 clinical) |
+| **Series 01** | **MRI Shoulder (v3.1)** | [Open MRI Shoulder](https://ashrafmansour192-del.github.io/radiology-teaching-atlas/shoulder/) | Live (3D 35 meshes + 143 images) |
 | **Series 02** | **Wrist, Hand & Fingers Ultrasound** | [Open Wrist, Hand & Fingers US](https://ashrafmansour192-del.github.io/radiology-teaching-atlas/wrist-hand-us/) | Live (45 high-res images) |
 | **Series 03–06** | MRI Knee · Spine · Neuro · Body / Abdomen | Coming soon via the same Hub | Roadmap |
 
 ## Architecture & Core Features
 - **Single Master Hub (`/`):** Shared dark/light PACS theme (`localStorage` key `atlas-theme`), top module-switcher strip across live modules, and roadmap cards for upcoming systems.
-- **High-Resolution External Asset Libraries:** Peer-reviewed, open-access clinical images stored cleanly under `shoulder/assets/images/` (143 JPEGs: 116 continuous 3T DICOM slices + 27 clinical figures) and `wrist-hand-us/assets/images/` (45 JPEGs). Zero AI-generated fake scans.
-- **Continuous Multi-Slice 3T DICOM & Cine Viewers (Tab 1):** True single-patient multi-slice MRI volumes in Series 01 (and cine sweeps in Series 02) with mouse-wheel accumulator scrolling, **Scroll vs. W/L pointer drag**, **6 fps Cine loop**, range scrubber, Prev/Next & arrow-key/`Space` navigation, **1× / 1.5× / 2× zoom**, **Invert**, PACS edge orientation markers, **quick-jump anatomical pills**, keyframe-interpolated tracking pins, and **Labels ON/OFF**.
+- **High-Resolution External Asset Libraries:** Peer-reviewed, open-access clinical images stored cleanly under `shoulder/assets/images/` (143 JPEGs: 116 continuous 3T DICOM slices + 27 clinical figures), `shoulder/assets/models/shoulder_3d.glb` (480 KB, 35 separate anatomical meshes), and `wrist-hand-us/assets/images/` (45 JPEGs). Zero AI-generated fake scans.
+- **Interactive 3D Shoulder + Click-to-Identify 3T DICOM (Series 01 Tab 1):** Free 360° rotatable 3D shoulder anatomy model with fixed Axial/Coronal/Sagittal slicing planes, layer peeling, and dual test layouts (**Option 1: Side-by-Side Sync** and **Option 2: Single Viewport Mode Tabs**). Both 3D and real 3T MRI start completely silent/unlabelled — **click any structure directly** to reveal only its name and MRI pearl.
 - **Full-Screen PACS / US Lightbox:** Click any clinical image (or `🔍 Full-Screen` / `🔍 Zoom`) for full-screen review with **Brightness / Contrast**, **Invert**, **1× / 1.5× / 2× zoom**, and toggleable pins.
 - **Multimodal Pathology Cards (Tab 3):** Structured **Definition**, interactive modality tabs (**X-ray · CT / DECT · MRI/MRA · Ultrasound / Power Doppler**) with modality-linked descriptions, grading tables, and **click-to-expand inline SVG diagrams**.
 - **Interactive Diagnostic Tools & Unlabelled Cases:** Copyable reporting templates, calculators (e.g., Median Nerve CSA & WFR in Series 02), interactive anatomical SVG maps, 6 unlabelled case challenges per module, and curated external references.
@@ -23,8 +23,12 @@ Interactive, specialist-level **multi-system radiology teaching atlas** designed
 
 ## Module Highlights
 
-### Series 01 — MRI Shoulder (v3.0) · `shoulder/`
-- **5 continuous single-patient 3T DICOM volumes (116 slices total)** in true radiological PACS orientation (`Left = R, Right = L` for axial/coronal; `S/I/A/P` for sagittal), with global per-volume window/level normalization, preloaded slice cache, quick-jump pills, **Scroll vs. W/L drag**, **6 fps Cine**, **Zoom (1×/1.5×/2×)**, **Invert**, and keyframe-interpolated 3D tracking pins:
+### Series 01 — MRI Shoulder (v3.1) · `shoulder/`
+- **Interactive 3D Right Shoulder (`shoulder_3d.glb`, 35 separate meshes, ~480 KB):** Bones (humerus, scapula, clavicle), rotator cuff muscles, biceps tendons & sheath, superficial muscles (deltoid heads, pec major/minor), subacromial/subdeltoid bursae, glenoid labrum, joint capsules, and ligaments (**SGHL, MGHL, IGHL, CHL, CA, AC/CC, transverse humeral, suprascapular/spinoglenoid**). Supports **Free 3D Rotate**, **Fixed Axial / Coronal / Sagittal slicing planes**, optional free-rotate cut plane, anatomy presets, layer peeling, Hide/Isolate, and **silent Click-to-Identify**.
+- **Dual Test Layouts (live switcher in Tab 1):**
+  - **Option 1 · Side-by-Side Sync:** 3D model + real 3T MRI next to each other with bidirectional click sync.
+  - **Option 2 · Single Viewport Tabs:** One large frame switching cleanly between `3D Anatomy` and the 5 real 3T MRI sequences.
+- **5 continuous single-patient 3T DICOM volumes (116 slices total)** in true radiological PACS orientation (`Left = R, Right = L` for axial/coronal; `S/I/A/P` for sagittal), defaulting to **Click-to-Identify Mode** (with optional `All Pins` and `Hidden` modes), preloaded slice cache, quick-jump pills, **Scroll vs. W/L drag**, **6 fps Cine**, **Zoom (1×/1.5×/2×)**, and **Invert**:
   - **Axial PD FS** (28 slices, Right shoulder, 3T Siemens Prisma, `Sup → Inf`)
   - **Axial T1 FS MRA** (26 slices, Left shoulder, 3T Siemens Skyra, `Sup → Inf`)
   - **Oblique Coronal PD FS** (21 slices, Left shoulder, 3T GE MR750w, `Ant → Post`)
@@ -41,10 +45,11 @@ Interactive, specialist-level **multi-system radiology teaching atlas** designed
 
 ---
 
-## Open-Access Image Attributions
-All clinical images are sourced from open-access, peer-reviewed PubMed Central articles and open clinical MRI datasets under Creative Commons / Open Access licenses, credited individually beneath every viewport:
+## Open-Access Image & 3D Model Attributions
+All clinical images and 3D anatomical meshes are sourced from open-access, peer-reviewed PubMed Central articles and open scientific datasets under Creative Commons / Open Access licenses:
 
-### Series 01 — MRI Shoulder (`shoulder/assets/images/`)
+### Series 01 — MRI Shoulder (`shoulder/assets/`)
+- **3D Model:** **Z-Anatomy / BodyParts3D** (© DBCLS; extracted right-shoulder subset via [human-almanac-3d](https://github.com/Ahmetreis4666/human-almanac-3d)), [z-anatomy.com](https://www.z-anatomy.com/) (CC-BY-SA-4.0)
 0. **Akinci D’Antonoli T, et al.** *TotalSegmentator MRI Dataset v300 (3T Multi-Vendor Clinical Shoulder Volumes).* Radiology. 2025. [Zenodo 10.5281/zenodo.22688334](https://doi.org/10.5281/zenodo.22688334) (CC-BY 4.0)
 1. **Kadi R, Milants A, Shahabpour M.** *Shoulder Anatomy and Normal Variants.* J Belg Soc Radiol. 2017. [PMC6251069](https://pmc.ncbi.nlm.nih.gov/articles/PMC6251069/) (CC-BY 4.0)
 2. **Ashir A, et al.** *Magnetic resonance imaging of the shoulder.* Pol J Radiol. 2020. [PMC7509696](https://pmc.ncbi.nlm.nih.gov/articles/PMC7509696/) (CC-BY-NC)
